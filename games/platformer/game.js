@@ -120,6 +120,8 @@
       this.rows = L.map.length; this.cols = L.map[0].length;
       this.levelW = this.cols * TILE; this.levelH = this.rows * TILE;
       this.physics.world.gravity.y = GRAVITY;
+      // generous overlap tolerance so a slow frame on a phone can't push the player through the floor
+      this.physics.world.OVERLAP_BIAS = 16;
       this.physics.world.setBounds(0, -400, this.levelW, this.levelH + 800);
       this.cameras.main.setBackgroundColor(this.theme.sky);
       this.state = "play";
@@ -143,8 +145,9 @@
       // player
       const color = COLORS[store.get("color", 0)];
       this.color = color;
-      this.player = this.physics.add.sprite(this.spawn.x, this.spawn.y, "characters", `character_${color}_idle`).setScale(0.8).setDepth(20);
+      this.player = this.physics.add.sprite(this.spawn.x, 0, "characters", `character_${color}_idle`).setScale(0.8).setDepth(20);
       this.player.body.setSize(56, 88).setOffset(36, 40);
+      this.placeOnGround(this.player, this.spawn);
       this.player.body.setMaxVelocity(600, 1500);
       this.physics.add.collider(this.player, this.solids);
       this.physics.add.collider(this.player, this.oneway);
@@ -213,13 +216,13 @@
               break;
             }
             case "S": { const s = this.add.image(px, py, "tiles", "spring").setDepth(5); this.springs.push(s); break; }
-            case "K": { const f = this.add.sprite(px, py, "tiles", "flag_off").setDepth(5); f.kind = "check"; this.flags.push(f); break; }
+            case "K": { const f = this.add.sprite(px, py, "tiles", "flag_off").setDepth(5); f.kind = "check"; f.feetY = (y + 1) * TILE; this.flags.push(f); break; }
             case "E": {
               const f = this.add.sprite(px, py, "tiles", "flag_red_a").play("flag-red").setDepth(5); f.kind = "exit"; this.flags.push(f);
               this.add.image(px - 2 * TILE, py, "tiles", "sign_exit").setDepth(4);
               break;
             }
-            case "P": this.spawn = { x: px, y: py - 10 }; this.checkpoint = { x: px, y: py - 10 }; break;
+            case "P": this.spawn = { x: px, feetY: (y + 1) * TILE }; this.checkpoint = { x: px, feetY: (y + 1) * TILE }; break;
             case "t": this.add.image(px, py, "tiles", this.theme.decor.t).setDepth(2); break;
             case "r": this.add.image(px, py, "tiles", this.theme.decor.r).setDepth(2); break;
             case "i": this.add.image(px, py, "tiles", "sign_right").setDepth(2); break;
@@ -286,27 +289,44 @@
       Kit.fixToScreen(hud);
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ index: this.index }) });
 
-      // touch buttons
+      // touch controls: the whole bottom-left is a run pad (left/right decided by where your thumb is,
+      // so sliding between them works), anywhere on the right half jumps.
       this.touch = { left: false, right: false, jump: false };
       if (Arcade.isTouch) {
-        const mk = (key, img, fx, ox, size) => {
-          const b = this.add.image(0, 0, img).setDisplaySize(size, size).setAlpha(0.55).setInteractive().setDepth(1000);
-          Kit.anchor(this, b, fx, ox, 1, -100);
-          Kit.fixToScreen(b);
-          b.on("pointerdown", () => { this.touch[key] = true; b.setAlpha(0.9); if (key === "jump") this.jumpBuffer = 0.14; });
-          const up = () => { this.touch[key] = false; b.setAlpha(0.55); };
-          b.on("pointerup", up); b.on("pointerout", up);
-          this.events.on("pause", up);
-          this.events.once("shutdown", () => this.events.off("pause", up));
+        const mkImg = (img, fx, ox, size) => {
+          const b = this.add.image(0, 0, img).setDisplaySize(size, size).setAlpha(0.5).setDepth(1000);
+          Kit.anchor(this, b, fx, ox, 1, -100); Kit.fixToScreen(b);
           return b;
         };
-        mk("left", "btn-left", 0, 100, 150);
-        mk("right", "btn-right", 0, 270, 150);
-        const jb = mk("jump", "mc-btn", 1, -130, 170);
-        const ji = this.add.image(0, 0, "btn-jump-icon").setDisplaySize(80, 80).setDepth(1001).setAlpha(0.8);
-        Kit.anchor(this, ji, 1, -130, 1, -100); Kit.fixToScreen(ji);
-        jb.on("pointerdown", () => ji.setScale(ji.scale * 0.92)); jb.on("pointerup", () => ji.setDisplaySize(80, 80));
+        this.btnL = mkImg("btn-left", 0, 100, 150);
+        this.btnR = mkImg("btn-right", 0, 270, 150);
+        this.btnJ = mkImg("mc-btn", 1, -130, 170);
+        this.btnJi = this.add.image(0, 0, "btn-jump-icon").setDisplaySize(80, 80).setDepth(1001).setAlpha(0.8);
+        Kit.anchor(this, this.btnJi, 1, -130, 1, -100); Kit.fixToScreen(this.btnJi);
+        this.jumpPointers = new Set();
+        this.input.on("pointerdown", (p, over) => {
+          if (over.length || this.state !== "play") return;
+          if (p.x >= this.scale.width / 2) { this.jumpPointers.add(p.id); this.jumpBuffer = 0.14; }
+        });
+        const lift = (p) => this.jumpPointers.delete(p.id);
+        this.input.on("pointerup", lift); this.input.on("pointerupoutside", lift);
+        const clear = () => this.jumpPointers.clear();
+        this.events.on("pause", clear);
+        this.events.once("shutdown", () => this.events.off("pause", clear));
       }
+    }
+
+    readTouch() {
+      if (!Arcade.isTouch || !this.btnL) return;
+      const W2 = this.scale.width / 2, split = (this.btnL.x + this.btnR.x) / 2;
+      let l = false, r = false, j = false;
+      for (const p of this.input.manager.pointers) {
+        if (!p || !p.isDown) continue;
+        if (this.jumpPointers.has(p.id)) { j = true; continue; }
+        if (p.x < W2 && p.y > this.scale.height * 0.35) { if (p.x < split) l = true; else r = true; }
+      }
+      this.touch.left = l; this.touch.right = r; this.touch.jump = j;
+      this.btnL.setAlpha(l ? 0.9 : 0.5); this.btnR.setAlpha(r ? 0.9 : 0.5); this.btnJ.setAlpha(j ? 0.9 : 0.5);
     }
 
     bindControls() {
@@ -338,6 +358,7 @@
     }
 
     updatePlayer(dt) {
+      this.readTouch();
       const p = this.player, b = p.body, k = this.keys;
       const left = this.touch.left || (k && (k.LEFT.isDown || k.A.isDown));
       const right = this.touch.right || (k && (k.RIGHT.isDown || k.D.isDown));
@@ -384,13 +405,22 @@
         if (Math.abs(p.x - f.x) < 40 && Math.abs(p.y - f.y) < 70) {
           if (f.kind === "check" && !f.on) {
             f.on = true; f.play("flag-green");
-            this.checkpoint = { x: f.x, y: f.y - 10 };
+            this.checkpoint = { x: f.x, feetY: f.feetY };
             Kit.sfx(this, "checkpoint", { volume: 0.7 });
             Kit.floatText(this, f.x, f.y - 60, "CHECKPOINT", "#4cc26a", 26);
           } else if (f.kind === "exit") return this.finish(f);
         }
       }
       if (p.y > this.levelH + 80) this.die();
+    }
+
+    /** Put a sprite's physics feet exactly on top of the ground (never inside it). */
+    placeOnGround(spr, at) {
+      spr.setScale(0.8);
+      const footFromCentre = (spr.body.offset.y + spr.body.sourceHeight - spr.height / 2) * spr.scaleY;
+      const y = at.feetY - footFromCentre - 1;
+      spr.setPosition(at.x, y);
+      spr.body.reset(at.x, y);
     }
 
     squash(sx, sy) {
@@ -523,8 +553,9 @@
       const p = this.player;
       this.cameras.main.fadeOut(160, 255, 255, 255);
       this.cameras.main.once("camerafadeoutcomplete", () => {
-        p.setAngle(0).setPosition(this.checkpoint.x, this.checkpoint.y).setVelocity(0, 0).setAlpha(1);
-        p.body.enable = true; p.body.reset(this.checkpoint.x, this.checkpoint.y);
+        p.setAngle(0).setVelocity(0, 0).setAlpha(1);
+        p.body.enable = true;
+        this.placeOnGround(p, this.checkpoint);
         this.hearts = 3; this.refreshHearts(); this.invuln = 1;
         this.cameras.main.startFollow(p, true, 0.12, 0.12, 0, 40);
         this.cameras.main.fadeIn(200, 255, 255, 255);
