@@ -18,14 +18,24 @@ A collection of polished, phone-friendly browser games built entirely with [Kenn
 | Putt Putt | [play](https://dianteclark.github.io/kenney/games/minigolf/) | Landscape | Minigolf Kit, Nature Kit, Impact Sounds, Interface Sounds, Foley Sounds, Music Jingles, Music Loops |
 | Crystal Keep | [play](https://dianteclark.github.io/kenney/games/towerdefense/) | Landscape | Tower Defense Kit, Sci-Fi Sounds, Impact Sounds, Foley Sounds, RPG Audio, Digital Audio, Music Jingles, Music Loops |
 | Turbo Laps | [play](https://dianteclark.github.io/kenney/games/racer/) | Landscape | Racing Kit (early access), Mobile Controls, Sci-Fi Sounds, Interface Sounds, Digital Audio, Impact Sounds, Music Jingles, Music Loops |
+| Bunny Bounce | [play](https://dianteclark.github.io/kenney/games/bunny/) | Portrait | Jumper Pack, Digital Audio, Impact Sounds, Music Jingles, Music Loops |
+| Topple | [play](https://dianteclark.github.io/kenney/games/topple/) | Landscape | Physics Assets, Explosion Pack, Impact Sounds, Foley Sounds, Sci-Fi Sounds, Interface Sounds, Music Jingles, Music Loops |
+| Gem Drop | [play](https://dianteclark.github.io/kenney/games/gems/) | Portrait | Puzzle Pack 2, Puzzle Pack 1, Interface Sounds, Digital Audio, Sci-Fi Sounds, Music Jingles, Music Loops |
+| Slope Rush | [play](https://dianteclark.github.io/kenney/games/ski/) | Portrait | Tiny Ski, Retro Sounds 2, Digital Audio, Impact Sounds, Foley Sounds, Music Jingles, Music Loops |
+| Foam Fury | [play](https://dianteclark.github.io/kenney/games/foam/) | Landscape | Blaster Kit, Prototype Kit, Impact Sounds, Interface Sounds, Digital Audio, Sci-Fi Sounds, Music Jingles, Music Loops |
+| Dominoes | [play](https://dianteclark.github.io/kenney/games/dominoes/) | Landscape | Domino Pack, Casino Audio, Interface Sounds, Music Jingles, Music Loops |
+| Word Crate | [play](https://dianteclark.github.io/kenney/games/words/) | Portrait | Letter Tiles Redux, Interface Sounds, Digital Audio, Music Jingles, Music Loops |
+| Marble Run | [play](https://dianteclark.github.io/kenney/games/marble/) | Portrait | Marble Kit, Interface Sounds, Impact Sounds, Foley Sounds, Digital Audio, Music Jingles, Music Loops |
 
-Every game includes a title screen, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
+Every game includes a title screen, trophies that collect in the arcade's **[Trophy Room](https://dianteclark.github.io/kenney/trophies.html)**, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
 
 ## How it's built
 
 - Plain HTML + JavaScript with no build step, so it runs straight from GitHub Pages.
 - 2D games use [Phaser 3](https://phaser.io) and 3D games use [three.js](https://threejs.org). Both are bundled in `lib/`; the 3D games share a DOM UI kit (`shared/dom-kit.js`) with the same buttons and menus.
 - `shared/` holds the arcade's common code: settings and save data (`core.js`), Phaser UI helpers such as buttons, the pause menu and the results card (`phaser-kit.js`), the rotate-your-phone overlay, fonts and UI sounds.
+- `shared/trophies.js` defines every game's trophies; games report what happened and the rules decide what unlocks.
+- `tools/` holds the automated play-testers (bots, solvers, touch and rotation tests) used to balance and check every game.
 - `games/<name>/` holds each game: `index.html`, `game.js` and only the assets that game uses.
 - The full Kenney All-in-1 pack lives in this repo's [Releases](https://github.com/DianteClark/kenney/releases), not in the source tree, which keeps the repo small.
 

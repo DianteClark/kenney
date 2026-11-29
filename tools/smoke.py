@@ -1,5 +1,5 @@
 """Load every game in portrait + landscape phone viewports, poke it, and report console errors."""
-import asyncio, json
+import asyncio, json, sys
 from playwright.async_api import async_playwright
 
 BASE = "http://localhost:8123/"
@@ -30,7 +30,8 @@ async def run():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required"])
         report = {}
-        for game, start in GAMES.items():
+        only = [a for a in sys.argv[1:]] or list(GAMES)
+        for game, start in [(g, GAMES[g]) for g in only]:
             for name, vp in (("portrait", (390, 844)), ("landscape", (844, 390))):
                 ctx = await b.new_context(viewport={"width": vp[0], "height": vp[1]}, device_scale_factor=1, has_touch=True, is_mobile=True)
                 page = await ctx.new_page()
