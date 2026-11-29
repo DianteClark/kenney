@@ -51,4 +51,7 @@ window.ARCADE_GAMES = [
   { id: "words", title: "Word Crate", tagline: "Find every word hidden in a crate of letter tiles. 150 levels.",
     orientation: "portrait", genre: "Puzzle", color: "#2f6f8f", best: { key: "cleared", label: "Levels cleared" },
     packs: ["Letter Tiles Redux", "Interface Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "marble", title: "Marble Run", tagline: "3D puzzle: spin the track pieces to connect the run, then watch the marble roll home.",
+    orientation: "portrait", genre: "3D", color: "#2b2350", best: { key: "cleared", label: "Runs cleared" },
+    packs: ["Marble Kit", "Interface Sounds", "Impact Sounds", "Foley Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];

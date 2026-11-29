@@ -164,6 +164,15 @@
       ["clean", "No Peeking", "Clear a 7-letter level without hints", "silver", (e) => e.type === "level" && e.letters >= 7 && e.hints === 0],
       ["all", "Lexicon", "Clear all 150 levels", "gold", (e) => e.type === "level" && e.cleared >= 150],
     ],
+    marble: [
+      ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
+      ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],
+      ["ten", "Track Builder", "Finish 10 runs", "bronze", (e) => e.cleared >= 10],
+      ["twenty", "Marble Maestro", "Finish 20 runs", "silver", (e) => e.cleared >= 20],
+      ["all", "Grand Run", "Finish all 30 runs", "gold", (e) => e.cleared >= 30],
+      ["stars10", "Shiny", "3 stars on 10 runs", "silver", (e) => e.three >= 10],
+      ["stars", "Flawless Flow", "3 stars on every run", "gold", (e) => e.three >= 30],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game
