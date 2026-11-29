@@ -106,7 +106,7 @@
       W = this.scale.width; H = this.scale.height;
       this._leaving = false;
       this.cameras.main.setBackgroundColor(0x120d16);
-      this.busy = false; this.queue = []; this.dead = false;
+      this.busy = false; this.queue = []; this.dead = false; this.autoWalk = false; this.marker = null; this.markerAt = null; this.swipe = null;
       const hero = HEROES[this.heroIdx];
       // run state carried between floors
       this.run = this.carry || { depth: 1, hp: hero.hp, maxHp: hero.hp, atk: hero.atk, def: hero.def, dodge: hero.dodge || 0,
@@ -336,7 +336,9 @@
           timer = this.time.addEvent({ delay: 280, callback: () => { timer = this.time.addEvent({ delay: 150, loop: true, callback: () => this.request(dir) }); } });
         });
         s.on("pointerup", stop); s.on("pointerout", stop);
-        this.events.once("shutdown", stop);
+        this.input.on("pointerup", stop); this.input.on("pointerupoutside", stop);
+        this.events.on("pause", stop);
+        this.events.once("shutdown", () => { stop(); this.events.off("pause", stop); });
         pad.add([s, hi]);
       };
       const o = 52;
@@ -396,16 +398,42 @@
         Object.entries(map).forEach(([k, d]) => kb.on("keydown-" + k, () => this.request(d)));
         kb.on("keydown-Q", () => this.drinkPotion()); kb.on("keydown-E", () => this.drinkPotion());
       }
-      this.input.on("pointerdown", (p, over) => { this.swipe = over.length ? null : { x: p.x, y: p.y }; });
+      this.input.on("pointerdown", (p, over) => {
+        // any new touch stops an auto-walk in progress (tap again to pick a new spot)
+        if (this.autoWalk && this.queue.length) { this.queue = []; this.autoWalk = false; this.hideMarker(); }
+        this.swipe = (over.length || this.inHud(p.x, p.y) || p.rightButtonDown()) ? null : { x: p.x, y: p.y, t: p.downTime };
+      });
       this.input.on("pointerup", (p) => {
         const s = this.swipe; this.swipe = null;
-        if (!s || this.dead) return;
+        if (!s || this.dead || this._leaving) return;
+        if (p.upTime - s.t > 700) return; // a long press is not a tap
         const dx = p.x - s.x, dy = p.y - s.y;
         if (Math.hypot(dx, dy) > 36) { this.request(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")); return; }
         const tx = Math.floor(p.worldX / TS), ty = Math.floor(p.worldY / TS);
         this.tapTo(tx, ty);
       });
     }
+
+    /** True if a screen point sits on the HUD (bars, minimap, D-pad, side buttons) so it must never move the hero. */
+    inHud(x, y) {
+      const W = this.scale.width, H = this.scale.height;
+      if (y < 100) return true;                                             // top bar: HP, stats, floor, gold
+      if (x > W - MW * 4 - 130 && y < MH * 4 + 40) return true;             // minimap + pause
+      if (this.pad && Math.hypot(x - this.pad.x, y - this.pad.y) < 125) return true; // whole D-pad incl. centre
+      if (x > W - 200 && y > H - 230) return true;                          // potion + wait column
+      return false;
+    }
+
+    showMarker(x, y) {
+      if (!this.marker) {
+        this.marker = this.add.rectangle(0, 0, TS - 8, TS - 8).setStrokeStyle(4, 0xffcf4a, 0.9).setDepth(15);
+        this.tweens.add({ targets: this.marker, alpha: 0.35, yoyo: true, repeat: -1, duration: 380 });
+      }
+      this.marker.setPosition(x * TS + TS / 2, y * TS + TS / 2).setVisible(true);
+      this.markerAt = { x, y };
+    }
+
+    hideMarker() { if (this.marker) this.marker.setVisible(false); this.markerAt = null; }
 
     tapTo(tx, ty) {
       if (!this.floor(tx, ty) || !this.seen[ty][tx]) return;
@@ -421,6 +449,7 @@
         for (const [d, [dx, dy]] of Object.entries(DIRS)) {
           const nx = x + dx, ny = y + dy, k = key(nx, ny);
           if (k in prev || !this.floor(nx, ny) || !this.seen[ny][nx]) continue;
+          if (nx === this.exit.x && ny === this.exit.y && !(nx === tx && ny === ty)) continue; // never descend by accident
           prev[k] = [key(x, y), d]; q.push([nx, ny]);
         }
       }
@@ -428,20 +457,22 @@
       const path = []; let k = key(tx, ty);
       while (prev[k]) { path.unshift(prev[k][1]); k = prev[k][0]; }
       this.queue = path; this.autoWalk = true;
+      this.showMarker(tx, ty);
       if (!this.busy) this.nextAction();
     }
 
     request(dir) {
       if (this.dead || this._leaving) return;
-      this.autoWalk = false;
+      this.autoWalk = false; this.hideMarker();
       if (this.busy) { this.queue = [dir]; return; }
       this.queue = [dir];
       this.nextAction();
     }
 
     nextAction() {
-      if (!this.queue.length || this.dead) return;
+      if (!this.queue.length || this.dead) { this.hideMarker(); return; }
       this.act(this.queue.shift());
+      if (!this.queue.length && this.autoWalk) { this.autoWalk = false; this.hideMarker(); }
     }
 
     // ---------------- Turn ----------------
@@ -486,7 +517,7 @@
       this.refreshHud();
       // stop auto-walking when a monster comes into view
       if (this.autoWalk && this.mobs.some((m) => m.hp > 0 && this.visible.has(m.x + "," + m.y) && !m.seenBefore)) {
-        this.queue = []; this.autoWalk = false;
+        this.queue = []; this.autoWalk = false; this.hideMarker();
       }
       this.mobs.forEach((m) => { if (this.visible.has(m.x + "," + m.y)) m.seenBefore = true; });
       this.time.delayedCall(ms, () => {
