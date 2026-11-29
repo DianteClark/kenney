@@ -23,10 +23,33 @@
     mimic: { frame: 92, name: "Mimic", hp: 8, atk: 4, xp: 6, depth: 99 },
     cyclops: { frame: 109, name: "Cyclops", hp: 24, atk: 5, def: 1, xp: 25, depth: 99, boss: true },
   };
-  const FLOOR = [48, 48, 48, 48, 48, 49, 50, 51];
+  // Tiny Dungeon sheet: 48 plain sand floor, 49 speckled sand (50-53 are path EDGE pieces, never random fill)
+  const FLOOR = [48, 48, 48, 48, 48, 48, 49];
+  const STAIRS = 39;          // single-tile stone staircase (41 is a spike plate, not stairs)
+  const RUBBLE = 42;          // loose stones, floor decoration
+  const FACE_DECOR = [28, 29]; // barred window, red banner on a wall face
+  const SHIELDS = [101, 102];  // wooden and iron shields
   const WEAPONS = [103, 104, 105, 106, 107, 118, 119, 117];
 
   // ------------------------------------------------------------------
+  /** The sheet has no coin, so draw one in the same 16px style (dark outline, flat shading). */
+  function makeCoin(scene) {
+    if (scene.textures.exists("coin16")) return;
+    const tex = scene.textures.createCanvas("coin16", 16, 16), ctx = tex.getContext();
+    const px = (x, y, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, 1, 1); };
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const dx = x - 7.5, dy = y - 8.5, d = Math.hypot(dx / 0.82, dy);
+      if (d > 6.2) continue;
+      if (d > 5.1) px(x, y, "#3f2832");
+      else if (d > 3.9 && dx + dy > 1.5) px(x, y, "#c98a2b");
+      else if (Math.abs(dx) < 1 && Math.abs(dy) < 2.6) px(x, y, "#c98a2b");
+      else if (dx + dy < -3.2) px(x, y, "#fff3a0");
+      else px(x, y, "#f2c14e");
+    }
+    tex.refresh();
+    tex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  }
+
   class Preload extends Phaser.Scene {
     constructor() { super("Preload"); }
     preload() {
@@ -43,6 +66,7 @@
     create() {
       this.textures.get("td").setFilter(Phaser.Textures.FilterMode.NEAREST);
       this.textures.get("tdtiles").setFilter(Phaser.Textures.FilterMode.NEAREST);
+      makeCoin(this);
       this.scene.start("Title");
     }
   }
@@ -185,7 +209,7 @@
         if (fl(x, y)) { this.ground.putTileAt(pick(FLOOR), x, y); continue; }
         let near = false;
         for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (fl(x + dx, y + dy)) near = true;
-        if (face(x, y)) { this.walls.putTileAt(chance(0.06) ? pick([28, 29, 57]) : 40, x, y); continue; }
+        if (face(x, y)) { this.walls.putTileAt(chance(0.06) ? pick(FACE_DECOR) : 40, x, y); continue; }
         if (!near && !face(x, y + 1)) continue;
         // wall-top with stone rims toward open space
         const down = face(x, y + 1), left = fl(x - 1, y) || face(x - 1, y), right = fl(x + 1, y) || face(x + 1, y);
@@ -194,12 +218,15 @@
         else if (right) t = 13; else if (left) t = 15;
         this.walls.putTileAt(t, x, y);
       }
-      // stairs
-      this.ground.putTileAt(41, this.exit.x, this.exit.y);
-      // decorations in rooms (non-blocking)
+      // decorations in rooms (non-blocking), never on the start or the stairs
       this.rooms.forEach((r) => {
-        if (chance(0.5)) this.ground.putTileAt(42, rnd(r.x, r.x + r.w - 1), rnd(r.y, r.y + r.h - 1));
+        if (!chance(0.5)) return;
+        const x = rnd(r.x, r.x + r.w - 1), y = rnd(r.y, r.y + r.h - 1);
+        if ((x === this.exit.x && y === this.exit.y) || (x === this.start.x && y === this.start.y)) return;
+        this.ground.putTileAt(RUBBLE, x, y);
       });
+      // stairs down, painted last so nothing can cover them
+      this.ground.putTileAt(STAIRS, this.exit.x, this.exit.y);
       this.seen = []; for (let y = 0; y < MH; y++) this.seen.push(new Array(MW).fill(false));
       [this.ground, this.walls].forEach((l) => l.forEachTile((t) => { t.alpha = 0; }));
     }
@@ -235,13 +262,15 @@
         if (r < 0.45) this.addItem("gold", c[0], c[1]);
         else if (r < 0.65) this.addItem("potion", c[0], c[1]);
         else if (r < 0.88) this.addItem("chest", c[0], c[1]);
-        else this.addItem("weapon", c[0], c[1]);
+        else if (r < 0.95) this.addItem("weapon", c[0], c[1]);
+        else this.addItem("shield", c[0], c[1]);
       }
       if (chance(0.25)) { const c = freeCell(pick(rooms)); if (c) this.addItem("elixir", c[0], c[1]); }
     }
 
     makeEnt(frame, x, y, depth) {
-      const spr = this.add.image(x * TS + TS / 2, y * TS + TS / 2, "td", frame).setScale(4).setDepth(depth);
+      const spr = (typeof frame === "string" ? this.add.image(x * TS + TS / 2, y * TS + TS / 2, frame) : this.add.image(x * TS + TS / 2, y * TS + TS / 2, "td", frame))
+        .setScale(4).setDepth(depth);
       return { spr, x, y, frame };
     }
 
@@ -255,7 +284,7 @@
     }
 
     addItem(kind, x, y) {
-      const frame = { gold: 101, potion: 115, elixir: 116, chest: chance(0.12) && this.run.depth > 1 ? 89 : 89, weapon: pick(WEAPONS) }[kind];
+      const frame = { gold: "coin16", potion: 115, elixir: 116, chest: 89, weapon: pick(WEAPONS), shield: pick(SHIELDS) }[kind];
       const it = this.makeEnt(frame, x, y, 10);
       it.kind = kind;
       it.mimic = kind === "chest" && this.run.depth > 1 && chance(0.15);
@@ -608,6 +637,7 @@
       if (it.kind === "potion") { if (r.potions >= 5) return; r.potions++; Kit.sfx(this, "item", { volume: 0.6 }); this.floatAt(x, y, "Potion", "#ff6b6b"); }
       if (it.kind === "elixir") { r.maxHp += 4; r.hp = r.maxHp; Kit.sfx(this, "levelup", { volume: 0.6 }); this.floatAt(x, y, "+4 MAX HP", "#5ec7ff"); }
       if (it.kind === "weapon") { r.atk += 1; Kit.sfx(this, "swing", { volume: 0.7 }); this.floatAt(x, y, "+1 ATK", "#ffffff"); }
+      if (it.kind === "shield") { r.def += 1; Kit.sfx(this, "item", { volume: 0.7, rate: 0.8 }); this.floatAt(x, y, "+1 DEF", "#9fd4ff"); }
       Arcade.vibrate(10);
       this.tweens.add({ targets: it.spr, y: it.spr.y - 30, alpha: 0, duration: 250, onComplete: () => it.spr.destroy() });
       this.items = this.items.filter((q) => q !== it);
