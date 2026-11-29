@@ -48,4 +48,7 @@ window.ARCADE_GAMES = [
   { id: "dominoes", title: "Dominoes", tagline: "Classic draw dominoes against up to three rivals. First to 50 wins.",
     orientation: "landscape", genre: "Cards", color: "#1f6b45", best: { key: "won", label: "Matches won" },
     packs: ["Domino Pack", "Casino Audio", "Interface Sounds", "Music Jingles", "Music Loops"] },
+  { id: "words", title: "Word Crate", tagline: "Find every word hidden in a crate of letter tiles. 150 levels.",
+    orientation: "portrait", genre: "Puzzle", color: "#2f6f8f", best: { key: "cleared", label: "Levels cleared" },
+    packs: ["Letter Tiles Redux", "Interface Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];

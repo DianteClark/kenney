@@ -155,6 +155,15 @@
       ["shutout", "Shutout", "Win a match while every rival stays under 15", "gold", (e) => e.type === "match" && e.won && e.rivalsBest < 15],
       ["themes", "Collector", "Unlock every tile set (10 match wins)", "gold", (e) => e.wins >= 10],
     ],
+    words: [
+      ["first", "First Words", "Crack your first crate", "bronze", (e) => e.type === "level" && e.cleared >= 1],
+      ["seven", "Big Word", "Find a 7-letter word", "bronze", (e) => e.type === "word" && e.len >= 7],
+      ["ten", "Bookworm", "Clear 10 levels", "bronze", (e) => e.type === "level" && e.cleared >= 10],
+      ["fifty", "Wordsmith", "Clear 50 levels", "silver", (e) => e.type === "level" && e.cleared >= 50],
+      ["bonus", "Bonus Hunter", "Find 25 bonus words", "silver", (e) => e.type === "bonus" && e.total >= 25],
+      ["clean", "No Peeking", "Clear a 7-letter level without hints", "silver", (e) => e.type === "level" && e.letters >= 7 && e.hints === 0],
+      ["all", "Lexicon", "Clear all 150 levels", "gold", (e) => e.type === "level" && e.cleared >= 150],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game

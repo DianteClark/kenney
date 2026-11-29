@@ -20,6 +20,7 @@ GAMES = {
     "ski": "Kit.game.scene.getScene('Game').startRun()",
     "foam": "window.__foam.startRound()",
     "dominoes": "Kit.go(Kit.game.scene.getScene('Menu'),'Table',{opp:1,level:'normal',theme:'light'})",
+    "words": "Kit.go(Kit.game.scene.getScene('Title'),'Play',{index:0})",
 }
 IGNORE = ("GL Driver", "GPU stall", "PCFSoftShadowMap")
 
