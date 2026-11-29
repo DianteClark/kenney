@@ -24,4 +24,7 @@ window.ARCADE_GAMES = [
   { id: "minigolf", title: "Putt Putt", tagline: "Nine holes of 3D mini golf. Drag back, aim and sink it under par.",
     orientation: "landscape", genre: "3D", color: "#86c96b", best: { key: "best", label: "Best round" },
     packs: ["Minigolf Kit", "Nature Kit", "Impact Sounds", "Interface Sounds", "Foley Sounds", "Music Jingles", "Music Loops"] },
+  { id: "towerdefense", title: "Crystal Keep", tagline: "3D tower defence. Build and upgrade towers to stop waves of flying saucers.",
+    orientation: "landscape", genre: "3D", color: "#7ccf73", best: { key: "cleared", label: "Maps won" },
+    packs: ["Tower Defense Kit", "Sci-Fi Sounds", "Impact Sounds", "Foley Sounds", "RPG Audio", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];
