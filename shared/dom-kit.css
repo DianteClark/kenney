@@ -11,6 +11,11 @@
   border-style: solid; border-width: 16px 18px 22px; border-image: var(--img) 16 18 22 fill / 16px 18px 22px stretch;
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; transition: transform .06s; -webkit-tap-highlight-color: transparent; user-select: none; }
 .dk-btn:active { transform: translateY(4px) scale(.97); }
+/* invisible touch margin that travels with the button: when it sinks on press, a tap on its top
+   edge still lands on it instead of on whatever is behind (plus a little extra room for thumbs) */
+.dk-btn::before { content: ""; position: absolute; z-index: -1; top: -26px; bottom: -28px; left: -22px; right: -22px; } /* z -1: never steals taps from a neighbouring button */
+.dk-btn.small::before { top: -18px; bottom: -20px; left: -15px; right: -15px; }
+.dk-btn[disabled]::before { display: none; }
 .dk-btn img { width: 26px; height: 26px; }
 .dk-btn.green { --img: url("ui/btn_rectangle_green.png"); }
 .dk-btn.red { --img: url("ui/btn_rectangle_red.png"); }

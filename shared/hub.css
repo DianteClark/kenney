@@ -34,7 +34,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 8px 20px 20px; }
 .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
 
 .card { position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,.35), inset 0 -5px 0 rgba(0,0,0,.2); transform: translateZ(0); transition: transform .15s ease, box-shadow .15s ease; animation: cardIn .45s both; }
-.card:hover { transform: translateY(-4px); }
+@media (hover: hover) { .card:hover { transform: translateY(-4px); } } /* no sticky lift after a tap on phones */
 .card:active { transform: translateY(1px) scale(.99); }
 .card .thumb { position: relative; aspect-ratio: 16 / 10; background: var(--tint, #333) center / cover no-repeat; }
 .card .thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 55%, rgba(20,23,43,.85)); }
