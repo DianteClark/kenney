@@ -224,6 +224,14 @@
     return st;
   };
 
+  /** Pin a game object (and everything inside it) to the screen so it ignores camera scroll – input included. */
+  Kit.fixToScreen = function (obj) {
+    if (!obj) return obj;
+    if (obj.setScrollFactor) obj.setScrollFactor(0);
+    if (obj.list) obj.list.forEach((c) => Kit.fixToScreen(c));
+    return obj;
+  };
+
   // ---------- Panels / feedback ----------
   Kit.panel = function (scene, x, y, w, h, o) {
     o = o || {};
@@ -314,6 +322,7 @@
     dim.setAlpha(0);
     scene.tweens.add({ targets: dim, alpha: 1, duration: 250 });
     Kit.onResize(scene, (w, h) => { if (!layer.scene) return; dim.setPosition(w / 2, h / 2).setSize(w, h); card.setPosition(w / 2, h / 2 + top / 4); });
+    Kit.fixToScreen(layer);
     return layer;
   };
 
@@ -371,7 +380,8 @@
   /** Standard top-right pause button + ESC/P key + auto-pause when the app is hidden or rotated. */
   Kit.pauseControls = function (scene, x, y, opts) {
     const btn = Kit.iconButton(scene, 0, 0, "pause", { size: 72, color: "grey", sfx: false, onClick: () => Kit.pause(scene, opts) });
-    btn.setDepth(1500).setScrollFactor(0);
+    btn.setDepth(1500);
+    Kit.fixToScreen(btn);
     // x/y may be numbers (fixed) or [fx, ox] pairs (anchored to the screen size)
     Kit.anchor(scene, btn, Array.isArray(x) ? x[0] : 0, Array.isArray(x) ? x[1] : x, Array.isArray(y) ? y[0] : 0, Array.isArray(y) ? y[1] : y);
     if (scene.input.keyboard) {

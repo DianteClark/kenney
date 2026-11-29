@@ -15,4 +15,7 @@ window.ARCADE_GAMES = [
   { id: "tanks", title: "Tank Clash", tagline: "Twin-stick tank battles. Hold the crossroads against endless waves.",
     orientation: "landscape", genre: "Action", color: "#5a8f3c", best: { key: "best", label: "Best" },
     packs: ["Topdown Tanks Remastered", "Mobile Controls", "Game Icons", "Sci-Fi Sounds", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "dungeon", title: "Tiny Delve", tagline: "Turn-based dungeon crawling. Fight, loot and dive as deep as you dare.",
+    orientation: "landscape", genre: "RPG", color: "#3a2530", best: { key: "best", label: "Deepest floor" },
+    packs: ["Tiny Dungeon", "Mobile Controls", "RPG Audio", "Impact Sounds", "Retro Sounds 1", "Foley Sounds", "Music Jingles", "Music Loops"] },
 ];
