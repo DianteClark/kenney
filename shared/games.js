@@ -27,4 +27,7 @@ window.ARCADE_GAMES = [
   { id: "towerdefense", title: "Crystal Keep", tagline: "3D tower defence. Build and upgrade towers to stop waves of flying saucers.",
     orientation: "landscape", genre: "3D", color: "#7ccf73", best: { key: "cleared", label: "Maps won" },
     packs: ["Tower Defense Kit", "Sci-Fi Sounds", "Impact Sounds", "Foley Sounds", "RPG Audio", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "racer", title: "Turbo Laps", tagline: "3D kart racing against five rivals across three tracks. Hit the boost pads!",
+    orientation: "landscape", genre: "3D", color: "#bfe6ff", best: { key: "wins", label: "Track wins" },
+    packs: ["Racing Kit (early access)", "Mobile Controls", "Sci-Fi Sounds", "Interface Sounds", "Digital Audio", "Impact Sounds", "Music Jingles", "Music Loops"] },
 ];

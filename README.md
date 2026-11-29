@@ -17,6 +17,7 @@ A collection of polished, phone-friendly browser games built entirely with [Kenn
 | Hop Quest | [play](https://dianteclark.github.io/kenney/games/platformer/) | Landscape | New Platformer Pack, Mobile Controls, Impact Sounds, Interface Sounds, Music Jingles, Music Loops |
 | Putt Putt | [play](https://dianteclark.github.io/kenney/games/minigolf/) | Landscape | Minigolf Kit, Nature Kit, Impact Sounds, Interface Sounds, Foley Sounds, Music Jingles, Music Loops |
 | Crystal Keep | [play](https://dianteclark.github.io/kenney/games/towerdefense/) | Landscape | Tower Defense Kit, Sci-Fi Sounds, Impact Sounds, Foley Sounds, RPG Audio, Digital Audio, Music Jingles, Music Loops |
+| Turbo Laps | [play](https://dianteclark.github.io/kenney/games/racer/) | Landscape | Racing Kit (early access), Mobile Controls, Sci-Fi Sounds, Interface Sounds, Digital Audio, Impact Sounds, Music Jingles, Music Loops |
 
 Every game includes a title screen, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
 

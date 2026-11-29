@@ -9,7 +9,7 @@
 .dk-btn { --img: url("ui/btn_rectangle_blue.png"); font-family: "KFuture", sans-serif; color: #fff; font-size: 20px; letter-spacing: 1px;
   min-height: 64px; padding: 0 22px 6px; border: 0; background: none; cursor: pointer; position: relative;
   border-style: solid; border-width: 16px 18px 22px; border-image: var(--img) 16 18 22 fill / 16px 18px 22px stretch;
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .06s; -webkit-tap-highlight-color: transparent; user-select: none; }
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; white-space: nowrap; transition: transform .06s; -webkit-tap-highlight-color: transparent; user-select: none; }
 .dk-btn:active { transform: translateY(4px) scale(.97); }
 .dk-btn img { width: 26px; height: 26px; }
 .dk-btn.green { --img: url("ui/btn_rectangle_green.png"); }
@@ -54,11 +54,19 @@
   .dk-chip b { font-size: 19px; }
   .dk-btn.square { width: 56px; height: 56px; }
   .dk-card { padding: 14px 20px 16px; }
-  .dk-card h2 { font-size: 28px; margin-bottom: 6px; }
-  .dk-card .row { padding: 4px; font-size: 16px; }
+  .dk-card h2 { font-size: 26px; margin: 0 0 4px; }
+  .dk-card .row { padding: 2px 4px; font-size: 15px; }
+  .dk-card .row span:last-child { font-size: 17px; }
+  .dk-card .badge { margin: 0 0 4px; font-size: 15px; }
+  .dk-card .btns { margin-top: 10px; }
+  .dk-stars { margin: 0 0 4px; }
   .dk-btn { min-height: 56px; font-size: 18px; }
   .dk-card { width: min(94vw, 640px); }
   .dk-card .btns { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .dk-card .btns .dk-btn { width: auto; min-width: 170px; flex: 1 1 170px; max-width: 260px; }
   .dk-stars img { width: 40px; height: 40px; } .dk-stars img:nth-child(2) { width: 48px; height: 48px; }
+  .dk-title { gap: 8px; padding-top: 10px; }
+  .dk-title h1 { font-size: min(9vw, 17vh); }
+  .dk-title p { font-size: 14px; }
+  .dk-title .dk-btn { min-height: 50px; font-size: 14px !important; padding: 0 14px 4px; }
 }
