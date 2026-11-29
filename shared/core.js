@@ -77,7 +77,9 @@
     const go = () => { if (!overlay) buildOverlay(o); checkOrientation(); };
     if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     window.addEventListener("resize", checkOrientation);
-    window.addEventListener("orientationchange", () => setTimeout(checkOrientation, 120));
+    // iOS updates innerWidth/innerHeight late after a rotation: check a few times
+    window.addEventListener("orientationchange", () => [120, 400, 900].forEach((t) => setTimeout(checkOrientation, t)));
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", checkOrientation);
   }
 
   function home() { location.href = root; }

@@ -169,5 +169,10 @@
   DK.progress = function (p) { const bar = document.querySelector(".boot-loader .bar i"); if (bar) bar.style.width = Math.round(p * 100) + "%"; };
   DK.loaded = function () { const l = document.querySelector(".boot-loader"); if (l) { l.classList.add("done"); setTimeout(() => l.remove(), 400); } };
 
+  // Rotations: tell the 3D games to re-fit a few times (iOS reports the new size late).
+  const refit = () => [80, 300, 700].forEach((t) => setTimeout(() => window.dispatchEvent(new Event("resize")), t));
+  window.addEventListener("orientationchange", refit);
+  window.addEventListener("arcade:orientation", (e) => { if (!e.detail.blocked) refit(); });
+
   window.DomKit = DK;
 })();

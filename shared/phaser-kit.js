@@ -414,6 +414,14 @@
         new Promise((r) => setTimeout(r, 2500)),
       ]);
     } catch (e) { /* fonts optional */ }
+    // Never build a layout for the wrong screen shape: wait behind the rotate prompt first.
+    if (A.blocked) {
+      await new Promise((res) => {
+        const h = (e) => { if (!e.detail.blocked) { window.removeEventListener("arcade:orientation", h); res(); } };
+        window.addEventListener("arcade:orientation", h);
+      });
+      await new Promise((r) => setTimeout(r, 350)); // let the browser finish rotating
+    }
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: "game",
@@ -430,7 +438,19 @@
     });
     Kit.game = game;
     game.scale.on("resize", () => game.scene.getScenes(true).forEach((sc) => Kit.relayout(sc)));
-    window.addEventListener("arcade:orientation", (e) => { if (e.detail.blocked) game.events.emit("arcade-interrupt"); });
+    // While the phone is turned the wrong way, freeze the canvas size so scenes keep their layout;
+    // when it comes back, re-measure (several times – iOS reports the new size late).
+    const freeze = (on) => {
+      const sm = game.scale;
+      if (on) { sm.resizeInterval = 1e12; if (sm.stopListeners) sm.stopListeners(); }
+      else {
+        sm.resizeInterval = 500; if (sm.startListeners) sm.startListeners();
+        [60, 250, 600, 1200].forEach((t) => setTimeout(() => { sm.getParentBounds(); sm.refresh(); }, t));
+      }
+    };
+    window.addEventListener("arcade:orientation", (e) => {
+      if (e.detail.blocked) { game.events.emit("arcade-interrupt"); freeze(true); } else freeze(false);
+    });
     document.addEventListener("visibilitychange", () => { if (document.hidden) game.events.emit("arcade-interrupt"); });
     return game;
   };

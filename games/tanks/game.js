@@ -217,7 +217,7 @@
     buildTitle() {
       const ui = this.titleUI = this.add.container(0, 0).setDepth(100);
       const dim = this.add.rectangle(0, 0, W, H, 0x0b0d1c, 0.45).setOrigin(0);
-      Kit.onResize(this, (w, h) => dim.setSize(w, h));
+      Kit.onResize(this, (w, h) => { if (dim.scene) dim.setSize(w, h); });
       ui.add(dim);
       const C = Kit.anchor(this, this.add.container(W / 2, 0), 0.5, 0);
       ui.add(C);
