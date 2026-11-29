@@ -323,7 +323,9 @@
     addScore(n) { this.score = Math.max(0, this.score + n); }
 
     tapStock() {
-      if (this.won || this.time.now < this.busyUntil) return;
+      // a tap is seen by both the top stock card (down) and the empty-stock zone (up): only act once
+      if (this.won || this.time.now < this.busyUntil || this.time.now - (this.lastStockTap || 0) < 300) return;
+      this.lastStockTap = this.time.now;
       const st = this.st;
       if (!st.stock.length && !st.waste.length) return;
       this.touch();
