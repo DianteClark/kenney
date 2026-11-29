@@ -107,6 +107,15 @@
       ["boing", "Boing Boing", "Use 6 springs in one run", "bronze", (e) => e.springs >= 6],
       ["loaded", "Fully Loaded", "Use a jetpack, wings and a bubble in one run", "gold", (e) => ["jetpack", "wings", "bubble"].every((k) => (e.used || []).includes(k))],
     ],
+    topple: [
+      ["first", "First Topple", "Clear a level", "bronze", ev("win")],
+      ["three", "Sharp Shooter", "Earn 3 stars on a level", "bronze", (e) => e.type === "win" && e.stars >= 3],
+      ["one", "One and Done", "Clear a level with a single shot", "silver", (e) => e.type === "win" && e.shots === 1],
+      ["chain", "Chain Reaction", "Destroy 12 blocks with one shot", "silver", (e) => e.blocks >= 12],
+      ["multi", "Triple Knockout", "Knock out 3 aliens with one shot", "silver", (e) => e.kills >= 3],
+      ["all", "Demolition Crew", "Clear all 12 levels", "gold", (e, s) => s.get("cleared", 0) >= 12],
+      ["stars", "Wrecking Legend", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 12 && Object.values(l).every((v) => v >= 3); }],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game

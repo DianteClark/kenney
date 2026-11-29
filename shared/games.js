@@ -33,4 +33,7 @@ window.ARCADE_GAMES = [
   { id: "bunny", title: "Bunny Bounce", tagline: "Bounce sky-high on springs, wings and jetpacks. Tilt or tap to steer.",
     orientation: "portrait", genre: "Arcade", color: "#aee6ff", best: { key: "best", label: "Best" },
     packs: ["Jumper Pack", "Digital Audio", "Impact Sounds", "Music Jingles", "Music Loops"] },
+  { id: "topple", title: "Topple", tagline: "Slingshot physics. Smash wood, glass, stone and metal forts to knock out every alien.",
+    orientation: "landscape", genre: "Puzzle", color: "#cfe9ff", best: { key: "cleared", label: "Levels cleared" },
+    packs: ["Physics Assets", "Explosion Pack", "Impact Sounds", "Foley Sounds", "Sci-Fi Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
 ];

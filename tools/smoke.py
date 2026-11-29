@@ -15,6 +15,7 @@ GAMES = {
     "towerdefense": "window.__td.startMap(0)",
     "racer": "window.__race.startRace(0)",
     "bunny": "Kit.game.scene.getScene('Game').startRun()",
+    "topple": "Kit.go(Kit.game.scene.getScene('Menu'),'Level',{index:0})",
 }
 IGNORE = ("GL Driver", "GPU stall", "PCFSoftShadowMap")
 

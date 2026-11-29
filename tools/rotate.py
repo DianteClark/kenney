@@ -15,6 +15,7 @@ GAMES = {  # id: (orientation, start-js)
     "towerdefense": ("landscape", "window.__td.startMap(0)"),
     "racer": ("landscape", "window.__race.startRace(0)"),
     "bunny": ("portrait", "Kit.game.scene.getScene('Game').startRun()"),
+    "topple": ("landscape", "Kit.go(Kit.game.scene.getScene('Menu'),'Level',{index:0})"),
 }
 P, L = (390, 844), (844, 390)
 only = sys.argv[1:] or list(GAMES)
