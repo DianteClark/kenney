@@ -354,13 +354,14 @@
       if (!card.up) return;
       if ((loc.type === "waste" || loc.type === "found") && loc.k !== loc.pile.length - 1) return;
       const run = loc.pile.slice(loc.k);
-      this.dragging = { loc, run, sx: p.x, sy: p.y, moved: false, offs: run.map((c) => [this.spr[c.id].x - p.x, this.spr[c.id].y - p.y]) };
+      this.dragging = { loc, run, sx: p.x, sy: p.y, t0: this.time.now, moved: false, offs: run.map((c) => [this.spr[c.id].x - p.x, this.spr[c.id].y - p.y]) };
     }
 
     onMove(p) {
       const d = this.dragging;
       if (!d || !p.isDown) return;
-      if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) < 10) return;
+      // a finger always wobbles a little: only treat it as a drag once it travels a real distance
+      if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) < 26) return;
       if (!d.moved) { d.moved = true; Kit.sfx(this, "slide2", { volume: 0.4 }); }
       d.run.forEach((c, i) => {
         const s = this.spr[c.id];
@@ -395,6 +396,7 @@
         if (a > bestA && this.canTab(d.run[0], t)) { best = { type: "tab", i: t }; bestA = a; }
       }
       if (best) this.doMove(d.loc, best);
+      else if (Math.hypot(p.x - d.sx, p.y - d.sy) < 60 && this.time.now - d.t0 < 450) { this.render(false); this.autoMove(d.loc); } // a quick, sloppy tap
       else { Kit.sfx(this, "slide1", { volume: 0.3 }); this.render(true); }
     }
 
