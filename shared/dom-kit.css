@@ -20,6 +20,10 @@
 .dk-btn.square { --img: url("ui/btn_square_grey.png"); width: 64px; height: 64px; min-height: 0; padding: 0 0 6px; }
 .dk-btn.square img { width: 34px; height: 34px; filter: brightness(.25); }
 .dk-btn[disabled] { opacity: .45; pointer-events: none; }
+.dk-btn.small { border-width: 10px 12px 14px; border-image: var(--img) 16 18 22 fill / 10px 12px 14px stretch; min-height: 46px; font-size: 13px; padding: 0 8px 2px; gap: 6px; }
+.dk-btn.small img { width: 20px; height: 20px; }
+.dk-btn.small.square { width: 46px; height: 46px; min-height: 0; padding: 0 0 3px; }
+.dk-btn.small.square img { width: 24px; height: 24px; }
 
 .dk-modal { font-family: "KFuture", sans-serif; color: #fff; position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(11,13,28,.62); opacity: 0; transition: opacity .2s; }
 .dk-modal.show { opacity: 1; }

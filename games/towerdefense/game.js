@@ -412,11 +412,14 @@ function select(x, z) {
   DK.sfx("ui-tap");
   selection.visible = true; selection.position.set(x, heights[(G.map.theme || "") + "tile"] + 0.01, z);
   menuEl = DK.el("div");
-  menuEl.style.cssText = "position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;z-index:23;flex-wrap:wrap;justify-content:center;max-width:96vw";
+  // put the menu on the opposite half of the screen from the tapped tile so it never hides it
+  const sp = new THREE.Vector3(x, 0.3, z).project(camera);
+  const lower = sp.y < 0;
+  menuEl.style.cssText = `position:fixed;left:50%;${lower ? "top:calc(max(12px,env(safe-area-inset-top)) + 64px)" : "bottom:max(12px,env(safe-area-inset-bottom))"};transform:translateX(-50%);display:flex;gap:6px;z-index:23;flex-wrap:wrap;justify-content:center;max-width:94vw;padding:6px;border-radius:16px;background:rgba(11,13,28,.45)`;
   if (!tw) {
     for (const [key, T] of Object.entries(TOWERS)) {
-      const b = DK.button(`${T.name}  ${T.cost}`, { color: G.gold >= T.cost ? "green" : "grey", sfx: false, onClick: () => { buildTower(key, x, z); closeMenu(); } });
-      b.style.fontSize = "15px"; b.style.minWidth = "140px";
+      const b = DK.button(`${T.name} ${T.cost}`, { small: true, color: G.gold >= T.cost ? "green" : "grey", sfx: false, onClick: () => { buildTower(key, x, z); closeMenu(); } });
+      b.title = T.desc;
       b.addEventListener("pointerenter", () => showRange(x, z, T.range, true));
       menuEl.appendChild(b);
     }
@@ -424,16 +427,20 @@ function select(x, z) {
   } else {
     const st = stats(tw), T = TOWERS[tw.key];
     showRange(x, z, st.range, true);
-    const info = DK.el("div", "dk-chip"); info.innerHTML = `${T.name} <b>Lv ${tw.level}</b>`; info.style.alignSelf = "center";
+    const info = DK.el("div", "dk-chip"); info.innerHTML = `${T.name} <b>LV ${tw.level}</b>`; info.style.alignSelf = "center"; info.style.fontSize = "14px";
     menuEl.appendChild(info);
     if (tw.level < 3) {
       const c = upgradeCost(tw);
-      menuEl.appendChild(DK.button(`Upgrade  ${c}`, { color: G.gold >= c ? "yellow" : "grey", icon: "up", sfx: false, onClick: () => upgrade(tw) }));
+      menuEl.appendChild(DK.button(`Upgrade ${c}`, { small: true, color: G.gold >= c ? "yellow" : "grey", icon: "up", sfx: false, onClick: () => upgrade(tw) }));
     }
     const refund = Math.round(tw.spent * 0.7);
-    menuEl.appendChild(DK.button(`Sell  +${refund}`, { color: "red", sfx: false, onClick: () => sell(tw, refund) }));
+    menuEl.appendChild(DK.button(`Sell +${refund}`, { small: true, color: "red", sfx: false, onClick: () => sell(tw, refund) }));
   }
-  menuEl.appendChild(DK.button("", { square: true, icon: "cross", sfx: "ui-close", onClick: () => closeMenu() }));
+  menuEl.appendChild(DK.button("", { small: true, square: true, icon: "cross", sfx: "ui-close", onClick: () => closeMenu() }));
+  // swallow the "ghost" click that mobile browsers fire right after the tap that opened the menu
+  const opened = menuEl;
+  opened.style.pointerEvents = "none";
+  setTimeout(() => { opened.style.pointerEvents = "auto"; }, 380);
   document.body.appendChild(menuEl);
 }
 

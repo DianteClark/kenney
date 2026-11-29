@@ -75,7 +75,7 @@
 
   DK.button = function (label, o) {
     o = o || {};
-    const b = el("button", "dk-btn " + (o.color || "blue") + (o.square ? " square" : ""));
+    const b = el("button", "dk-btn " + (o.color || "blue") + (o.square ? " square" : "") + (o.small ? " small" : ""));
     if (o.icon) { const i = el("img"); i.src = `${U}ui/i_${o.icon}.png`; i.alt = ""; b.appendChild(i); }
     if (label) b.appendChild(document.createTextNode(label));
     if (o.title) b.setAttribute("aria-label", o.title);
