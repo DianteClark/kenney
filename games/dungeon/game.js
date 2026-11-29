@@ -80,9 +80,9 @@
         card.add([panel, spr, Kit.text(this, 0, 50, h.name, 28, locked ? "#776a7a" : "#ffffff"),
           Kit.text(this, 0, 88, locked ? `Reach floor ${h.need}` : h.perk, 16, locked ? "#776a7a" : "#c9a98a")]);
         if (locked) card.add(this.add.image(0, -40, "icon-locked").setScale(0.6));
-        const hit = this.add.zone(0, 0, 220, 250).setInteractive({ useHandCursor: true });
-        hit.on("pointerup", () => { if (locked) { Kit.sfx(this, "ui-error"); return; } store.set("hero", i); Kit.sfx(this, "ui-select"); this.scene.restart(); });
+        const hit = this.add.zone(0, 0, 220, 250);
         card.add(hit);
+        Kit.tappable(this, hit, panel, () => { if (locked) { Kit.sfx(this, "ui-error"); return; } store.set("hero", i); Kit.sfx(this, "ui-select"); this.scene.restart(); }, false);
         C.add(card);
         Kit.popIn(this, card, i * 90);
         if (i === this.hero) this.tweens.add({ targets: spr, y: -50, yoyo: true, repeat: -1, duration: 500, ease: "Sine.InOut" });

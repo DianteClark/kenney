@@ -100,10 +100,7 @@
           cell.add(num);
           const st = starsFor(idx);
           for (let s = 0; s < 3; s++) cell.add(this.add.image((s - 1) * 38, 84, "icon-star").setScale(0.34).setTint(s < st ? 0xffcf4a : 0x1c2033));
-          box.setInteractive({ useHandCursor: true });
-          box.on("pointerdown", () => cell.setScale(0.94));
-          box.on("pointerout", () => cell.setScale(1));
-          box.on("pointerup", () => { cell.setScale(1); Kit.sfx(this, "ui-confirm"); store.set("last", idx); Kit.go(this, "Play", { index: idx }); });
+          Kit.tappable(this, box, cell, () => { store.set("last", idx); Kit.go(this, "Play", { index: idx }); }, "ui-confirm");
         } else {
           box.setAlpha(0.55);
           cell.add(this.add.image(0, 0, "icon-locked").setScale(0.6).setTint(0x2b2f44));

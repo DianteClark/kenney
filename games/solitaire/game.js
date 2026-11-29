@@ -72,14 +72,14 @@
       });
       C.add(Kit.text(this, 0, 790, "Card back", 24, "#bfe8cf"));
       BACKS.forEach((k, i) => {
-        const b = this.add.image((i - 1) * 110, 880, "backs", k + ".png").setScale(0.5).setInteractive({ useHandCursor: true });
+        const b = this.add.image((i - 1) * 110, 880, "backs", k + ".png").setScale(0.5);
         if (i === this.back) {
           const ring = this.add.graphics();
           ring.lineStyle(6, 0xffcf4a).strokeRoundedRect((i - 1) * 110 - 40, 880 - 52, 80, 104, 10);
           C.add(ring);
         }
-        b.on("pointerup", () => { Kit.sfx(this, "ui-select"); store.set("back", i); this.scene.restart(); });
         C.add(b);
+        Kit.tappable(this, b, b, () => { store.set("back", i); this.scene.restart(); }, "ui-select");
       });
 
       const save = store.get("save", null);

@@ -74,8 +74,7 @@
    * hit area (which used to make taps near the top edge silently fail).
    */
   function pressable(scene, hit, visual, onClick, sound) {
-    let down = null;
-    const baseY = visual.y, baseScale = visual.scaleX;
+    let down = null, baseY = visual.y, baseScale = visual.scaleX;
     const restore = () => { visual.y = baseY; visual.setScale(baseScale); };
     hit.setInteractive({ useHandCursor: true });
     hit.on("pointerdown", (p) => {
@@ -83,6 +82,7 @@
       const fixed = hit.scrollFactorX === 0;
       const r = hit.getBounds(); const pad = s(26);
       down = { id: p.id, fixed, r: new Phaser.Geom.Rectangle(r.x - pad, r.y - pad, r.width + pad * 2, r.height + pad * 2) };
+      baseY = visual.y; baseScale = visual.scaleX; // read now: the button may still have been popping in
       visual.y = baseY + s(4); visual.setScale(baseScale * 0.97);
     });
     const up = (p) => {
@@ -103,6 +103,8 @@
     hit.once("destroy", off);
     scene.events.once("shutdown", off);
   }
+
+  Kit.tappable = pressable;
 
   /** Text button built from the UI Pack depth buttons (nine-sliced). */
   Kit.button = function (scene, x, y, o) {
