@@ -6,7 +6,7 @@
   const COLORS = ["blue", "green", "red", "yellow", "grey"];
   const SHAPES = ["rectangle", "square", "round"];
   const ICONS = ("pause home audioOn audioOff musicOn musicOff return gear trophy star phone right left up down " +
-    "checkmark cross locked question information exitLeft next previous menuGrid fastForward medal1 target").split(" ");
+    "checkmark cross locked question information exitLeft next previous menuGrid fastForward medal1 target plus minus zoom").split(" ");
   const SFX = ["click", "tap", "confirm", "back", "select", "error", "open", "close", "toggle"];
   const TEXT_ON = { blue: "#ffffff", green: "#ffffff", red: "#ffffff", yellow: "#4a3500", grey: "#2b2f44" };
 
@@ -208,7 +208,8 @@
     const lines = o.lines || [];
     const pw = Math.min(W * 0.86, s(560));
     const top = o.topImage ? s(o.topImage.space || 60) : 0;
-    const ph = s(200) + top + lines.length * s(58) + (o.buttons || []).length * s(100) + (o.badge ? s(50) : 0);
+    const starsH = o.stars != null ? s(90) : 0;
+    const ph = s(200) + top + starsH + lines.length * s(58) + (o.buttons || []).length * s(100) + (o.badge ? s(50) : 0);
     const card = scene.add.container(W / 2, H / 2 + top / 4);
     card.add(Kit.panel(scene, 0, 0, pw, ph));
     if (o.topImage) {
@@ -219,6 +220,20 @@
     let yy = -ph / 2 + s(70) + top;
     card.add(Kit.text(scene, 0, yy, o.title || "Game Over", 46, "#ffcf4a"));
     yy += s(54);
+    if (o.stars != null) {
+      for (let i = 0; i < 3; i++) {
+        const on = i < o.stars;
+        const st = scene.add.image((i - 1) * s(84), yy + s(30) - (i === 1 ? s(10) : 0), "icon-star").setScale(i === 1 ? 0.95 : 0.8);
+        st.setTint(on ? 0xffcf4a : 0x3d4482);
+        card.add(st);
+        if (on) {
+          st.setScale(0);
+          scene.tweens.add({ targets: st, scale: i === 1 ? 0.95 : 0.8, delay: 350 + i * 220, duration: 380, ease: "Back.Out",
+            onStart: () => Kit.sfx(scene, "ui-select", { rate: 1 + i * 0.15 }) });
+        }
+      }
+      yy += starsH;
+    }
     if (o.badge) {
       const b = Kit.text(scene, 0, yy, o.badge, 26, "#4cc26a");
       card.add(b);
