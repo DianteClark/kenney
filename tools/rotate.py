@@ -14,6 +14,7 @@ GAMES = {  # id: (orientation, start-js)
     "minigolf": ("landscape", "document.querySelector('.dk-title .dk-btn.green').click()"),
     "towerdefense": ("landscape", "window.__td.startMap(0)"),
     "racer": ("landscape", "window.__race.startRace(0)"),
+    "bunny": ("portrait", "Kit.game.scene.getScene('Game').startRun()"),
 }
 P, L = (390, 844), (844, 390)
 only = sys.argv[1:] or list(GAMES)

@@ -97,6 +97,16 @@
       ["boost", "Nitro Junkie", "Hit 15 boost pads in one race", "silver", (e) => e.boosts >= 15],
       ["comeback", "Comeback Kid", "Win after being last on lap 1", "gold", and(ev("finish"), (e) => e.place === 1 && e.wasLast)],
     ],
+    bunny: [
+      ["hop", "First Hops", "Score 100", "bronze", (e) => e.score >= 100],
+      ["clouds", "Cloud Hopper", "Score 1,000", "bronze", (e) => e.score >= 1000],
+      ["sky", "Sky High", "Score 2,000", "silver", (e) => e.score >= 2000],
+      ["space", "Star Bunny", "Score 4,000", "gold", (e) => e.score >= 4000],
+      ["coins", "Pocket Change", "Collect 40 coins in one run", "silver", (e) => e.coins >= 40],
+      ["bop", "Bunny Bop", "Stomp 8 enemies in one run", "silver", (e) => e.stomps >= 8],
+      ["boing", "Boing Boing", "Use 6 springs in one run", "bronze", (e) => e.springs >= 6],
+      ["loaded", "Fully Loaded", "Use a jetpack, wings and a bubble in one run", "gold", (e) => ["jetpack", "wings", "bubble"].every((k) => (e.used || []).includes(k))],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game

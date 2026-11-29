@@ -30,4 +30,7 @@ window.ARCADE_GAMES = [
   { id: "racer", title: "Turbo Laps", tagline: "3D kart racing against five rivals across three tracks. Hit the boost pads!",
     orientation: "landscape", genre: "3D", color: "#bfe6ff", best: { key: "wins", label: "Track wins" },
     packs: ["Racing Kit (early access)", "Mobile Controls", "Sci-Fi Sounds", "Interface Sounds", "Digital Audio", "Impact Sounds", "Music Jingles", "Music Loops"] },
+  { id: "bunny", title: "Bunny Bounce", tagline: "Bounce sky-high on springs, wings and jetpacks. Tilt or tap to steer.",
+    orientation: "portrait", genre: "Arcade", color: "#aee6ff", best: { key: "best", label: "Best" },
+    packs: ["Jumper Pack", "Digital Audio", "Impact Sounds", "Music Jingles", "Music Loops"] },
 ];

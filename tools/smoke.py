@@ -14,6 +14,7 @@ GAMES = {
     "minigolf": "document.querySelector('.dk-title .dk-btn.green').click()",
     "towerdefense": "window.__td.startMap(0)",
     "racer": "window.__race.startRace(0)",
+    "bunny": "Kit.game.scene.getScene('Game').startRun()",
 }
 IGNORE = ("GL Driver", "GPU stall", "PCFSoftShadowMap")
 
