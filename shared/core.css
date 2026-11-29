@@ -56,3 +56,12 @@ body.game-page { overflow: hidden; touch-action: none; user-select: none; -webki
 .trophy-toast b { font-family: "KFuture", sans-serif; font-size: 15px; letter-spacing: .5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trophy-toast span { font-size: 13px; color: #c9cff5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .trophy-toast.platinum { box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 2px #ffcf4a; }
+
+/* short landscape screens: keep the toast out of the way of centred result cards */
+@media (max-height: 500px) {
+  .trophy-toast { left: max(12px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); transform: translate(0, -150%); min-width: 0; max-width: min(46vw, 330px); padding: 8px 14px 8px 10px; }
+  .trophy-toast.in { transform: translate(0, 0); }
+  .trophy-toast img { width: 18px; height: 36px; }
+  .trophy-toast b { font-size: 13px; }
+  .trophy-toast span { font-size: 11px; }
+}

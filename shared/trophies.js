@@ -135,6 +135,16 @@
       ["clean", "Clean Run", "Ski 1,500 m without crashing", "silver", (e) => e.crashFree >= 1500],
       ["yeti", "Yeti Who?", "Stay ahead of the yeti for 1,000 m", "gold", (e) => e.yetiEscape >= 1000],
     ],
+    foam: [
+      ["s1", "Foam Rookie", "Score 3,000 in a round", "bronze", (e) => e.score >= 3000],
+      ["s3", "Sharpshooter", "Score 8,000 in a round", "silver", (e) => e.score >= 8000],
+      ["s6", "Foam Legend", "Score 14,000 in a round", "gold", (e) => e.score >= 14000],
+      ["combo", "Unstoppable", "Hit a 20-target combo", "silver", (e) => e.combo >= 20],
+      ["acc", "Dead Eye", "Finish with 85% accuracy (30+ shots)", "gold", (e) => e.shots >= 30 && e.accuracy >= 85],
+      ["gold", "Gold Rush", "Hit 4 golden targets in a round", "silver", (e) => e.golds >= 4],
+      ["chain", "Kaboom", "Take out 3 targets with one grenade", "bronze", (e) => e.chain >= 3],
+      ["arsenal", "Full Arsenal", "Unlock every blaster", "gold", (e) => e.best >= 13000],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game

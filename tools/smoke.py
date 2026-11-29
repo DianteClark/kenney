@@ -18,6 +18,7 @@ GAMES = {
     "topple": "Kit.go(Kit.game.scene.getScene('Menu'),'Level',{index:0})",
     "gems": "Kit.go(Kit.game.scene.getScene('Menu'),'Play',{index:0})",
     "ski": "Kit.game.scene.getScene('Game').startRun()",
+    "foam": "window.__foam.startRound()",
 }
 IGNORE = ("GL Driver", "GPU stall", "PCFSoftShadowMap")
 

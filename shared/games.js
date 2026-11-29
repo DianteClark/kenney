@@ -42,4 +42,7 @@ window.ARCADE_GAMES = [
   { id: "ski", title: "Slope Rush", tagline: "Carve through gates, hit the ramps and outrun the yeti.",
     orientation: "portrait", genre: "Arcade", color: "#dcecff", best: { key: "best", label: "Best (m)" },
     packs: ["Tiny Ski", "Retro Sounds 2", "Digital Audio", "Impact Sounds", "Foley Sounds", "Music Jingles", "Music Loops"] },
+  { id: "foam", title: "Foam Fury", tagline: "3D foam-blaster range. 60 seconds, six blasters, don't hit the dummies.",
+    orientation: "landscape", genre: "3D", color: "#d9dcf2", best: { key: "best", label: "Best" },
+    packs: ["Blaster Kit", "Prototype Kit", "Impact Sounds", "Interface Sounds", "Digital Audio", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
 ];
