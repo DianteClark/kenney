@@ -6,7 +6,7 @@
   const COLORS = ["blue", "green", "red", "yellow", "grey"];
   const SHAPES = ["rectangle", "square", "round"];
   const ICONS = ("pause home audioOn audioOff musicOn musicOff return gear trophy star phone right left up down " +
-    "checkmark cross locked question information exitLeft next previous menuGrid fastForward medal1 target plus minus zoom").split(" ");
+    "checkmark cross locked question information exitLeft next previous menuGrid fastForward medal1 target plus minus zoom wrench power exclamation").split(" ");
   const SFX = ["click", "tap", "confirm", "back", "select", "error", "open", "close", "toggle"];
   const TEXT_ON = { blue: "#ffffff", green: "#ffffff", red: "#ffffff", yellow: "#4a3500", grey: "#2b2f44" };
 
@@ -28,6 +28,9 @@
     COLORS.forEach((c) => SHAPES.forEach((sh) => L.image(`ui-${sh}-${c}`, `${U}ui/btn_${sh}_${c}.png`)));
     ICONS.forEach((i) => L.image("icon-" + i, `${U}ui/i_${i}.png`));
     SFX.forEach((k) => L.audio("ui-" + k, `${U}sfx/${k}.mp3`));
+    L.image("mc-pad", `${U}mc/stick_pad.png`);
+    L.image("mc-nub", `${U}mc/stick_nub.png`);
+    L.image("mc-btn", `${U}mc/button_circle.png`);
     const bar = document.querySelector(".boot-loader .bar i");
     L.on("progress", (p) => { if (bar) bar.style.width = Math.round(p * 100) + "%"; });
     L.once("complete", () => {
@@ -164,6 +167,61 @@
     scene.scale.on("resize", h);
     scene.events.once("shutdown", () => scene.scale.off("resize", h));
     scene.events.once("destroy", () => scene.scale.off("resize", h));
+  };
+
+  // ---------- Floating virtual joystick (Mobile Controls pack) ----------
+  /**
+   * Kit.stick(scene, { side: "left"|"right"|"any", radius, fixed: [x,y] (optional) })
+   * Returns { x, y, mag, angle, active } updated live (x/y in -1..1).
+   */
+  Kit.stick = function (scene, o) {
+    o = o || {};
+    const R = s(o.radius || 90);
+    const st = { x: 0, y: 0, mag: 0, angle: 0, active: false, id: null, justReleased: false };
+    const pad = scene.add.image(0, 0, "mc-pad").setDisplaySize(R * 2.2, R * 2.2).setAlpha(0).setScrollFactor(0).setDepth(1400);
+    const nub = scene.add.image(0, 0, "mc-nub").setDisplaySize(R * 1.0, R * 1.0).setAlpha(0).setScrollFactor(0).setDepth(1401);
+    if (o.tint) { pad.setTint(o.tint); nub.setTint(o.tint); }
+    st.pad = pad; st.nub = nub;
+    let cx = 0, cy = 0;
+    const inZone = (p) => {
+      const W = scene.scale.width;
+      if (o.side === "left") return p.x < W * 0.5;
+      if (o.side === "right") return p.x >= W * 0.5;
+      return true;
+    };
+    const showIdle = () => {
+      if (o.fixed) { pad.setPosition(o.fixed[0](), o.fixed[1]()).setAlpha(0.35); nub.setPosition(pad.x, pad.y).setAlpha(0.35); }
+      else { pad.setAlpha(0); nub.setAlpha(0); }
+    };
+    showIdle();
+    scene.input.on("pointerdown", (p, over) => {
+      if (st.id !== null || over.length || !inZone(p) || (o.enabled && !o.enabled())) return;
+      st.id = p.id; st.active = true;
+      if (o.fixed) { cx = pad.x; cy = pad.y; } else { cx = p.x; cy = p.y; }
+      pad.setPosition(cx, cy).setAlpha(0.75); nub.setPosition(cx, cy).setAlpha(0.95);
+      move(p);
+    });
+    const move = (p) => {
+      if (p.id !== st.id) return;
+      let dx = p.x - cx, dy = p.y - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
+      nub.setPosition(cx + dx, cy + dy);
+      st.mag = Math.min(1, d / R);
+      st.x = dx / R; st.y = dy / R;
+      if (d > 4) st.angle = Math.atan2(dy, dx);
+    };
+    const up = (p) => {
+      if (p.id !== st.id) return;
+      st.id = null; st.active = false; st.x = st.y = st.mag = 0; st.justReleased = true;
+      showIdle();
+    };
+    scene.input.on("pointermove", move);
+    scene.input.on("pointerup", up);
+    scene.input.on("pointerupoutside", up);
+    st.reset = () => { st.id = null; st.active = false; st.x = st.y = st.mag = 0; showIdle(); };
+    scene.events.on("pause", st.reset);
+    return st;
   };
 
   // ---------- Panels / feedback ----------

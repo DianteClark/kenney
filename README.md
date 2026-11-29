@@ -12,6 +12,7 @@ A collection of polished, phone-friendly browser games built entirely with [Kenn
 | Nova Patrol | [play](https://dianteclark.github.io/kenney/games/space-shooter/) | Portrait | Space Shooter Remastered, Space Shooter Extension, Explosion Pack, Sci-Fi Sounds, Digital Audio, Music Jingles, Music Loops |
 | Crate Push | [play](https://dianteclark.github.io/kenney/games/sokoban/) | Portrait | Sokoban Pack, Mobile Controls, Impact Sounds, Foley Sounds, Interface Sounds, Music Jingles, Music Loops |
 | Solitaire | [play](https://dianteclark.github.io/kenney/games/solitaire/) | Portrait | Boardgame Pack, Casino Audio, Interface Sounds, Music Jingles, Music Loops |
+| Tank Clash | [play](https://dianteclark.github.io/kenney/games/tanks/) | Landscape | Topdown Tanks Remastered, Mobile Controls, Game Icons, Sci-Fi Sounds, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
 
 Every game includes a title screen, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
 

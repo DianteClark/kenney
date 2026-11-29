@@ -12,4 +12,7 @@ window.ARCADE_GAMES = [
   { id: "solitaire", title: "Solitaire", tagline: "Klondike with draw 1 or 3, unlimited undo, hints and auto-finish.",
     orientation: "portrait", genre: "Cards", color: "#1f6b45", best: { key: "won", label: "Wins" },
     packs: ["Boardgame Pack", "Casino Audio", "Interface Sounds", "Music Jingles", "Music Loops"] },
+  { id: "tanks", title: "Tank Clash", tagline: "Twin-stick tank battles. Hold the crossroads against endless waves.",
+    orientation: "landscape", genre: "Action", color: "#5a8f3c", best: { key: "best", label: "Best" },
+    packs: ["Topdown Tanks Remastered", "Mobile Controls", "Game Icons", "Sci-Fi Sounds", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];
