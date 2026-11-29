@@ -15,13 +15,14 @@ A collection of polished, phone-friendly browser games built entirely with [Kenn
 | Tank Clash | [play](https://dianteclark.github.io/kenney/games/tanks/) | Landscape | Topdown Tanks Remastered, Mobile Controls, Game Icons, Sci-Fi Sounds, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
 | Tiny Delve | [play](https://dianteclark.github.io/kenney/games/dungeon/) | Landscape | Tiny Dungeon, Mobile Controls, RPG Audio, Impact Sounds, Retro Sounds 1, Foley Sounds, Music Jingles, Music Loops |
 | Hop Quest | [play](https://dianteclark.github.io/kenney/games/platformer/) | Landscape | New Platformer Pack, Mobile Controls, Impact Sounds, Interface Sounds, Music Jingles, Music Loops |
+| Putt Putt | [play](https://dianteclark.github.io/kenney/games/minigolf/) | Landscape | Minigolf Kit, Nature Kit, Impact Sounds, Interface Sounds, Foley Sounds, Music Jingles, Music Loops |
 
 Every game includes a title screen, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
 
 ## How it's built
 
 - Plain HTML + JavaScript with no build step, so it runs straight from GitHub Pages.
-- 2D games use [Phaser 3](https://phaser.io) and 3D games use [three.js](https://threejs.org). Both are bundled in `lib/`.
+- 2D games use [Phaser 3](https://phaser.io) and 3D games use [three.js](https://threejs.org). Both are bundled in `lib/`; the 3D games share a DOM UI kit (`shared/dom-kit.js`) with the same buttons and menus.
 - `shared/` holds the arcade's common code: settings and save data (`core.js`), Phaser UI helpers such as buttons, the pause menu and the results card (`phaser-kit.js`), the rotate-your-phone overlay, fonts and UI sounds.
 - `games/<name>/` holds each game: `index.html`, `game.js` and only the assets that game uses.
 - The full Kenney All-in-1 pack lives in this repo's [Releases](https://github.com/DianteClark/kenney/releases), not in the source tree, which keeps the repo small.

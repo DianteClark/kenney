@@ -21,4 +21,7 @@ window.ARCADE_GAMES = [
   { id: "platformer", title: "Hop Quest", tagline: "Run, jump and stomp through four worlds. Find all three gems in every level.",
     orientation: "landscape", genre: "Platformer", color: "#c3e3ff", best: { key: "cleared", label: "Levels cleared" },
     packs: ["New Platformer Pack", "Mobile Controls", "Impact Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
+  { id: "minigolf", title: "Putt Putt", tagline: "Nine holes of 3D mini golf. Drag back, aim and sink it under par.",
+    orientation: "landscape", genre: "3D", color: "#86c96b", best: { key: "best", label: "Best round" },
+    packs: ["Minigolf Kit", "Nature Kit", "Impact Sounds", "Interface Sounds", "Foley Sounds", "Music Jingles", "Music Loops"] },
 ];

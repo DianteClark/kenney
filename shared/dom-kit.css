@@ -1,0 +1,64 @@
+/* DOM UI for the three.js games – same look as the Phaser kit (UI Pack buttons, Kenney fonts). */
+.dk-layer { position: fixed; inset: 0; pointer-events: none; z-index: 20; font-family: "KFuture", sans-serif; color: #fff; }
+.dk-layer > * { pointer-events: auto; }
+.dk-hud { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; pointer-events: none; z-index: 21; }
+.dk-hud > * { pointer-events: auto; }
+.dk-chip { background: rgba(11, 13, 28, .55); border-radius: 14px; padding: 8px 14px; font-size: 18px; letter-spacing: 1px; text-shadow: 0 2px 0 rgba(0,0,0,.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.dk-chip b { font-size: 24px; color: #ffcf4a; font-weight: normal; }
+
+.dk-btn { --img: url("ui/btn_rectangle_blue.png"); font-family: "KFuture", sans-serif; color: #fff; font-size: 20px; letter-spacing: 1px;
+  min-height: 64px; padding: 0 22px 6px; border: 0; background: none; cursor: pointer; position: relative;
+  border-style: solid; border-width: 16px 18px 22px; border-image: var(--img) 16 18 22 fill / 16px 18px 22px stretch;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: transform .06s; -webkit-tap-highlight-color: transparent; user-select: none; }
+.dk-btn:active { transform: translateY(4px) scale(.97); }
+.dk-btn img { width: 26px; height: 26px; }
+.dk-btn.green { --img: url("ui/btn_rectangle_green.png"); }
+.dk-btn.red { --img: url("ui/btn_rectangle_red.png"); }
+.dk-btn.yellow { --img: url("ui/btn_rectangle_yellow.png"); color: #4a3500; }
+.dk-btn.grey { --img: url("ui/btn_rectangle_grey.png"); color: #2b2f44; }
+.dk-btn.yellow img, .dk-btn.grey img { filter: brightness(.25); }
+.dk-btn.square { --img: url("ui/btn_square_grey.png"); width: 64px; height: 64px; min-height: 0; padding: 0 0 6px; }
+.dk-btn.square img { width: 34px; height: 34px; filter: brightness(.25); }
+.dk-btn[disabled] { opacity: .45; pointer-events: none; }
+
+.dk-modal { font-family: "KFuture", sans-serif; color: #fff; position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(11,13,28,.62); opacity: 0; transition: opacity .2s; }
+.dk-modal.show { opacity: 1; }
+.dk-card { width: min(88vw, 440px); max-height: 92vh; overflow: auto; background: #252a52; border: 4px solid #3d4482; border-radius: 26px; box-shadow: 0 10px 0 rgba(0,0,0,.25); padding: 22px 26px 24px; text-align: center; transform: scale(.7); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.dk-modal.show .dk-card { transform: scale(1); }
+.dk-card h2 { margin: 4px 0 12px; font-size: 36px; color: #ffcf4a; font-weight: normal; letter-spacing: 1px; }
+.dk-card .badge { color: #4cc26a; font-size: 18px; margin: -4px 0 10px; animation: dkPulse 1s ease-in-out infinite; }
+.dk-card .row { display: flex; justify-content: space-between; font-size: 18px; padding: 7px 4px; color: #9aa3d6; }
+.dk-card .row span:last-child { color: #fff; font-size: 21px; }
+.dk-card .btns { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; align-items: center; }
+.dk-card .btns .dk-btn { width: 100%; max-width: 300px; }
+.dk-card .toggles { display: flex; gap: 14px; justify-content: center; margin-top: 14px; }
+.dk-stars { display: flex; justify-content: center; gap: 14px; margin: 4px 0 12px; }
+.dk-stars img { width: 54px; height: 54px; filter: brightness(0) saturate(100%) invert(22%) sepia(41%) saturate(1500%) hue-rotate(215deg) brightness(70%); transform: scale(.4); opacity: 0; transition: transform .35s cubic-bezier(.3,1.8,.5,1), opacity .2s; }
+.dk-stars img.on { filter: brightness(0) saturate(100%) invert(84%) sepia(52%) saturate(900%) hue-rotate(338deg) brightness(103%); }
+.dk-stars img.pop { transform: scale(1); opacity: 1; }
+.dk-stars img:nth-child(2) { width: 64px; height: 64px; margin-top: -8px; }
+@keyframes dkPulse { 50% { transform: scale(1.08); } }
+
+.dk-toast { position: fixed; left: 50%; top: 22%; transform: translate(-50%, 10px); z-index: 40; font-family: "KFuture", sans-serif; font-size: clamp(26px, 5vw, 44px); color: #fff; text-shadow: 0 4px 0 rgba(0,0,0,.35); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; white-space: nowrap; text-align: center; }
+.dk-toast small { display: block; font-size: .5em; color: #e8ecff; margin-top: 6px; }
+.dk-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.dk-title { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: linear-gradient(to bottom, rgba(11,13,28,.15), rgba(11,13,28,.55)); text-align: center; padding: 20px; }
+.dk-title h1 { margin: 0; font-family: "KFuture", sans-serif; font-weight: normal; font-size: clamp(44px, 9vw, 86px); color: #fff; text-shadow: 0 7px 0 rgba(0,0,0,.3); letter-spacing: 2px; }
+.dk-title p { margin: 0; font-family: "KFuture", sans-serif; color: #f4f6ff; font-size: 18px; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.dk-corner { position: fixed; top: max(12px, env(safe-area-inset-top)); display: flex; gap: 10px; z-index: 31; }
+.dk-corner.l { left: 14px; } .dk-corner.r { right: 14px; }
+
+@media (max-height: 460px) {
+  .dk-chip { font-size: 14px; padding: 6px 11px; border-radius: 11px; }
+  .dk-chip b { font-size: 19px; }
+  .dk-btn.square { width: 56px; height: 56px; }
+  .dk-card { padding: 14px 20px 16px; }
+  .dk-card h2 { font-size: 28px; margin-bottom: 6px; }
+  .dk-card .row { padding: 4px; font-size: 16px; }
+  .dk-btn { min-height: 56px; font-size: 18px; }
+  .dk-card { width: min(94vw, 640px); }
+  .dk-card .btns { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .dk-card .btns .dk-btn { width: auto; min-width: 170px; flex: 1 1 170px; max-width: 260px; }
+  .dk-stars img { width: 40px; height: 40px; } .dk-stars img:nth-child(2) { width: 48px; height: 48px; }
+}
