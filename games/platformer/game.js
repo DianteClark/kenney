@@ -581,6 +581,7 @@
       store.set("levels", all);
       store.set("cleared", Object.values(all).filter((d) => d.done).length);
       const got = this.gems.filter(Boolean).length;
+      Arcade.trophies.report("platformer", { type: "clear", gems: got, coins: this.coins, index: this.index });
       const last = this.index >= LEVELS.length - 1;
       this.time.delayedCall(900, () => {
         Kit.results(this, {

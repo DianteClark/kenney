@@ -606,6 +606,7 @@
       const newBest = this.score > 0 && store.best("best", this.score);
       if (newBest) this.best = this.score;
       store.best("bestWave", this.wave);
+      Arcade.trophies.report("tanks", { type: "over", score: this.score, wave: this.wave, kills: this.kills });
       Kit.stopMusic();
       Kit.sfx(this, newBest ? "record" : "gameover", { volume: 0.8 });
       Kit.results(this, {

@@ -1,0 +1,171 @@
+/* Kenney Arcade – trophies (achievements).
+ *
+ * Every game reports what just happened with one call:
+ *     Arcade.trophies.report("tanks", { type: "over", score: 1200, wave: 6 });
+ * and the rules below decide what unlocks. Rules get (event, store) where store is the
+ * game's own save (Arcade.store(id)), so totals already saved by the game count too.
+ * A gold-seal "Master" trophy unlocks by itself once every other trophy of a game is earned.
+ *
+ * Tiers: bronze · silver · gold · (platinum = master, automatic)
+ */
+(function () {
+  "use strict";
+  const A = window.Arcade;
+  const ev = (type) => (e) => e.type === type;
+  const and = (...fs) => (e, s) => fs.every((f) => f(e, s));
+
+  const T = {
+    "tappy-plane": [
+      ["liftoff", "Lift Off", "Pass your first rock", "bronze", (e) => e.score >= 1],
+      ["ten", "Frequent Flyer", "Score 10 in one flight", "bronze", (e) => e.score >= 10],
+      ["twentyfive", "Ace Pilot", "Score 25 in one flight", "silver", (e) => e.score >= 25],
+      ["fifty", "Sky Legend", "Score 50 in one flight", "gold", (e) => e.score >= 50],
+      ["stars", "Star Catcher", "Grab 10 stars in one flight", "silver", (e) => e.stars >= 10],
+      ["regular", "Hangar Regular", "Take off 25 times", "bronze", (e, s) => s.get("plays", 0) >= 25],
+    ],
+    "space-shooter": [
+      ["first", "First Contact", "Score your first points", "bronze", (e) => e.score > 0],
+      ["boss", "Mothership Down", "Survive past the first boss (wave 6)", "silver", (e) => e.wave >= 6],
+      ["wave10", "Veteran", "Reach wave 10", "silver", (e) => e.wave >= 10],
+      ["wave20", "Nova Legend", "Reach wave 20", "gold", (e) => e.wave >= 20],
+      ["kills", "Exterminator", "Destroy 150 enemies in one run", "silver", (e) => e.kills >= 150],
+      ["score", "High Roller", "Score 50,000 in one run", "gold", (e) => e.score >= 50000],
+    ],
+    sokoban: [
+      ["first", "Heave Ho", "Solve your first puzzle", "bronze", ev("solve")],
+      ["perfect", "Efficient", "Earn 3 stars on a level", "bronze", (e) => e.stars >= 3],
+      ["world1", "Warehouse Boss", "Solve 9 puzzles", "silver", (e, s) => s.get("solved", 0) >= 9],
+      ["half", "Heavy Lifter", "Solve 18 puzzles", "silver", (e, s) => s.get("solved", 0) >= 18],
+      ["all", "Crate Master", "Solve all 36 puzzles", "gold", (e, s) => s.get("solved", 0) >= 36],
+      ["stars", "Perfectionist", "Earn 3 stars on 12 levels", "gold", (e, s) => Object.values(s.get("stars", {})).filter((v) => v >= 3).length >= 12],
+    ],
+    solitaire: [
+      ["first", "Royal Flush", "Win a game", "bronze", ev("win")],
+      ["draw3", "Hard Mode", "Win with draw 3", "silver", and(ev("win"), (e) => e.draw === 3)],
+      ["fast", "Speed Dealer", "Win in under 3 minutes", "silver", and(ev("win"), (e) => e.time < 180)],
+      ["faster", "Lightning Hands", "Win in under 90 seconds", "gold", and(ev("win"), (e) => e.time < 90)],
+      ["ten", "Card Shark", "Win 10 games", "silver", (e, s) => s.get("won", 0) >= 10],
+      ["fifty", "Grand Master", "Win 50 games", "gold", (e, s) => s.get("won", 0) >= 50],
+    ],
+    tanks: [
+      ["wave3", "Dug In", "Reach wave 3", "bronze", (e) => e.wave >= 3],
+      ["wave5", "Iron Wall", "Reach wave 5", "bronze", (e) => e.wave >= 5],
+      ["wave10", "Tank Commander", "Reach wave 10", "silver", (e) => e.wave >= 10],
+      ["wave15", "Unbreakable", "Reach wave 15", "gold", (e) => e.wave >= 15],
+      ["score", "Heavy Artillery", "Score 10,000 in one battle", "silver", (e) => e.score >= 10000],
+      ["score2", "War Hero", "Score 30,000 in one battle", "gold", (e) => e.score >= 30000],
+    ],
+    dungeon: [
+      ["floor3", "Into the Dark", "Reach floor 3", "bronze", (e) => e.depth >= 3],
+      ["floor5", "Cyclops Country", "Reach floor 5", "silver", (e) => e.depth >= 5],
+      ["floor10", "Deep Delver", "Reach floor 10", "gold", (e) => e.depth >= 10],
+      ["kills", "Monster Hunter", "Defeat 30 monsters in one run", "silver", (e) => e.kills >= 30],
+      ["gold", "Treasure Hoarder", "Carry 300 gold", "silver", (e) => e.gold >= 300],
+      ["cyclops", "Giant Slayer", "Defeat a Cyclops", "gold", (e) => e.type === "kill" && e.kind === "cyclops"],
+    ],
+    platformer: [
+      ["first", "First Steps", "Clear a level", "bronze", ev("clear")],
+      ["gems", "Gem Hunter", "Find all 3 gems in a level", "bronze", (e) => e.gems === 3],
+      ["half", "Halfway Hero", "Clear 4 levels", "silver", (e, s) => s.get("cleared", 0) >= 4],
+      ["all", "Quest Complete", "Clear every level", "gold", (e, s) => s.get("cleared", 0) >= 8],
+      ["allgems", "Treasure Map", "Find every gem in every level", "gold", (e, s) => {
+        const L = s.get("levels", {}); return Object.keys(L).length >= 8 && Object.values(L).every((l) => l.gems && l.gems.every(Boolean));
+      }],
+      ["coins", "Coin Collector", "Grab 40 coins in one level", "silver", (e) => e.coins >= 40],
+    ],
+    minigolf: [
+      ["round", "Tee Time", "Finish a round", "bronze", ev("round")],
+      ["par", "On Par", "Finish a round at or under par", "silver", and(ev("round"), (e) => e.diff <= 0)],
+      ["under", "Under Par Pro", "Finish 3 under par", "gold", and(ev("round"), (e) => e.diff <= -3)],
+      ["ace", "Hole in One!", "Sink a hole in one", "silver", and(ev("hole"), (e) => e.strokes === 1)],
+      ["birdie", "Birdie Watcher", "Score a birdie or better", "bronze", and(ev("hole"), (e) => e.strokes < e.par)],
+      ["rounds", "Club Member", "Play 10 rounds", "silver", (e, s) => s.get("rounds", 0) >= 10],
+    ],
+    towerdefense: [
+      ["first", "Holding the Line", "Win a map", "bronze", and(ev("over"), (e) => e.win)],
+      ["flawless", "Flawless Keep", "Win a map without losing a life", "silver", and(ev("over"), (e) => e.win && e.lives >= 20)],
+      ["all", "Realm Defender", "Win every map", "gold", (e, s) => Object.keys(s.get("maps", {})).length >= e.maps],
+      ["stars", "Grand Strategist", "3 stars on every map", "gold", (e, s) => { const m = s.get("maps", {}); return Object.keys(m).length >= e.maps && Object.values(m).every((v) => v >= 3); }],
+      ["builder", "Architect", "Have 8 towers at once", "bronze", (e) => e.towers >= 8],
+      ["maxed", "Fully Upgraded", "Upgrade a tower to max level", "silver", ev("maxed")],
+    ],
+    racer: [
+      ["podium", "Podium Finish", "Finish in the top 3", "bronze", and(ev("finish"), (e) => e.place <= 3)],
+      ["win", "Chequered Flag", "Win a race", "silver", and(ev("finish"), (e) => e.place === 1)],
+      ["all", "Champion", "Win on every track", "gold", (e, s) => s.get("wins", 0) >= e.tracks],
+      ["stars", "Clean Sweep", "3 stars on every track", "gold", (e, s) => { const t = s.get("tracks", {}); return Object.keys(t).length >= e.tracks && Object.values(t).every((v) => v.stars >= 3); }],
+      ["boost", "Nitro Junkie", "Hit 15 boost pads in one race", "silver", (e) => e.boosts >= 15],
+      ["comeback", "Comeback Kid", "Win after being last on lap 1", "gold", and(ev("finish"), (e) => e.place === 1 && e.wasLast)],
+    ],
+  };
+
+  // ---- normalise into objects + add the automatic master trophy per game
+  const DEFS = {};
+  Object.entries(T).forEach(([g, list]) => {
+    DEFS[g] = list.map(([id, name, desc, tier, test]) => ({ id, name, desc, tier, test }));
+    DEFS[g].push({ id: "master", name: "Master", desc: "Earn every other trophy in this game", tier: "platinum", test: null });
+  });
+
+  const KEY = "kenneyArcade:trophies";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
+  const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* private mode */ } };
+
+  // ---- toast (plain DOM so it floats over Phaser canvases and 3D scenes alike)
+  const queue = []; let showing = false, sound = null;
+  const medal = (tier) => A.root + "shared/medals/" + tier + ".png";
+  function toast(game, t) { queue.push([game, t]); if (!showing) next(); }
+  function next() {
+    const item = queue.shift();
+    if (!item) { showing = false; return; }
+    showing = true;
+    const [, t] = item;
+    const el = document.createElement("div");
+    el.className = "trophy-toast " + t.tier;
+    el.setAttribute("role", "status");
+    el.innerHTML = '<img alt="" src="' + medal(t.tier) + '"><div><small>Trophy unlocked</small><b></b><span></span></div>';
+    el.querySelector("b").textContent = t.name;
+    el.querySelector("span").textContent = t.desc;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("in"));
+    if (A.settings.get("sound")) {
+      try { sound = sound || new Audio(A.root + "shared/sfx/trophy.mp3"); sound.currentTime = 0; sound.volume = 0.7; sound.play().catch(() => {}); } catch (e) { /* no audio */ }
+    }
+    A.vibrate([15, 40, 15]);
+    setTimeout(() => { el.classList.remove("in"); setTimeout(() => { el.remove(); next(); }, 350); }, 3000);
+  }
+
+  function unlock(game, id, quiet) {
+    const d = load(); d[game] = d[game] || {};
+    if (d[game][id]) return false;
+    const t = (DEFS[game] || []).find((x) => x.id === id);
+    if (!t) return false;
+    d[game][id] = Date.now();
+    save(d);
+    if (!quiet) toast(game, t);
+    // master: every other trophy of this game done
+    const all = DEFS[game];
+    if (id !== "master" && all.every((x) => x.id === "master" || d[game][x.id])) unlock(game, "master", quiet);
+    return true;
+  }
+
+  function report(game, e) {
+    const defs = DEFS[game]; if (!defs) return;
+    const got = load()[game] || {}, s = A.store(game);
+    defs.forEach((t) => {
+      if (!t.test || got[t.id]) return;
+      let ok = false;
+      try { ok = !!t.test(e || {}, s); } catch (err) { ok = false; }
+      if (ok) unlock(game, t.id);
+    });
+  }
+
+  function progress(game) {
+    const d = load();
+    const games = game ? [game] : Object.keys(DEFS);
+    let have = 0, total = 0;
+    games.forEach((g) => { total += (DEFS[g] || []).length; have += Object.keys(d[g] || {}).filter((k) => (DEFS[g] || []).some((t) => t.id === k)).length; });
+    return { have, total };
+  }
+
+  A.trophies = { defs: DEFS, report, unlock, progress, earned: (g) => load()[g] || {}, medal };
+})();

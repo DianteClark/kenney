@@ -168,6 +168,7 @@ function buildTower(key, x, z) {
   G.towers.set(x + "," + z, tw);
   rebuildTowerModel(tw, true);
   DK.sfx("build"); A.vibrate(15);
+  A.trophies.report("towerdefense", { type: "build", maps: MAPS.length, towers: G.towers.size });
   refreshHud();
 }
 
@@ -457,6 +458,7 @@ function upgrade(tw) {
   G.gold -= c; tw.spent += c; tw.level++;
   rebuildTowerModel(tw, true);
   DK.sfx("upgrade", { volume: 0.7 }); A.vibrate(15);
+  if (tw.level >= 3) A.trophies.report("towerdefense", { type: "maxed", maps: MAPS.length, towers: G.towers.size });
   refreshHud(); select(tw.x, tw.z);
 }
 
@@ -540,6 +542,7 @@ function gameOver(win) {
     store.set("maps", prog);
     store.set("cleared", Object.keys(prog).length);
   }
+  A.trophies.report("towerdefense", { type: "over", win, lives: G.lives, maps: MAPS.length, towers: G.towers.size });
   DK.sfx(win ? "victory" : "defeat", { volume: 0.8 });
   setTimeout(() => DK.results({
     title: win ? "Victory!" : "The keep has fallen",

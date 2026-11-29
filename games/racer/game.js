@@ -308,12 +308,14 @@ function updateCars(dt) {
     for (const b of R.boosts) {
       if ((b.pos.x - c.pos.x) ** 2 + (b.pos.z - c.pos.z) ** 2 < 4 && c.boost < 0.6) {
         c.boost = 1.3; c.speed = Math.max(c.speed, BOOST_SPEED);
-        if (c.isPlayer) { DK.sfx("boost", { volume: 0.6 }); A.vibrate(15); }
+        if (c.isPlayer) { DK.sfx("boost", { volume: 0.6 }); A.vibrate(15); c.boosts = (c.boosts || 0) + 1; }
       }
     }
     // lap counting by crossing index 0
     if (c.lastIdx > N * 0.8 && L.i < N * 0.2 && S.state !== "countdown") {
       c.lap++;
+      // remember if the player was dead last when finishing lap 1 (for the Comeback Kid trophy)
+      if (c.isPlayer && c.lap === 2) c.wasLast = S.cars.every((o) => o === c || o.progress > c.progress);
       if (c.lap >= 1) {
         const lt = S.time - c.lapStart;
         if (c.lap > 1) c.bestLap = Math.min(c.bestLap, lt);
@@ -369,6 +371,7 @@ function showResults() {
   prog[key] = { stars: Math.max(prev.stars || 0, stars), time: newBest ? me.finishTime : prev.time, place: Math.min(prev.place || 9, place) };
   store.set("tracks", prog);
   store.set("wins", Object.values(prog).filter((p) => p.place === 1).length);
+  A.trophies.report("racer", { type: "finish", place, tracks: TRACKS.length, boosts: me.boosts || 0, wasLast: !!me.wasLast });
   if (engine) { engine.stop(); engine = null; }
   resultsModal = DK.results({
     title: place === 1 ? "Victory!" : `${ordinal(place)} place`,

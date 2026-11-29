@@ -1,0 +1,68 @@
+/* Trophy Room page + the hub's trophy button */
+.top .back-btn, .trophy-link { flex: none; height: 44px; border-radius: 12px; background: var(--card); box-shadow: inset 0 -4px 0 rgba(0,0,0,.25); display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; color: #fff; }
+.top .back-btn { width: 44px; }
+.top .back-btn img { width: 24px; height: 24px; }
+.top .back-btn:active, .trophy-link:active { transform: translateY(2px); }
+.trophy-link { padding: 0 12px 0 10px; font-family: "KFutureNarrow", sans-serif; font-size: 14px; }
+.trophy-link img { width: 22px; height: 22px; }
+.top:has(.back-btn) { justify-content: flex-start; }
+
+.tr-overview { background: var(--card); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+.tr-total { display: flex; align-items: center; gap: 12px; }
+.tr-bar { flex: 1; height: 14px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tr-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, #ffcf4a, #ff9f43); transition: width .6s ease; }
+.tr-total span { font-family: system-ui, sans-serif; font-weight: 800; font-size: 18px; min-width: 52px; text-align: right; }
+.tr-tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tr-tier { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; background: rgba(255,255,255,.04); border-radius: 12px; padding: 8px 10px; }
+.tr-tier img { grid-row: span 2; width: 18px; height: 36px; }
+.tr-tier b { font-family: "KFuture", sans-serif; font-size: 18px; }
+.tr-tier b + small { display: none; }
+.tr-tier span { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+
+#games { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); align-items: start; }
+.tr-game { background: var(--card); border-radius: var(--radius); overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,.3); }
+.tr-game.mastered { box-shadow: 0 10px 26px rgba(0,0,0,.3), inset 0 0 0 2px #ffcf4a; }
+.tr-head { display: grid; grid-template-columns: 56px 1fr auto; grid-template-rows: auto auto; column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px; text-decoration: none; color: inherit; background: rgba(255,255,255,.03); }
+.tr-thumb { grid-row: span 2; width: 56px; height: 56px; border-radius: 12px; background: var(--tint) center / cover no-repeat; }
+.tr-name { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }
+.tr-name b { font-family: "KFuture", sans-serif; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-name small { color: var(--muted); font-size: 13px; flex: none; }
+.tr-mini { grid-column: 2; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tr-mini i { display: block; height: 100%; background: #ffcf4a; border-radius: 99px; }
+.tr-play { grid-column: 3; grid-row: 1 / span 2; font-family: "KFutureNarrow", sans-serif; font-size: 13px; color: #3b2a00; background: var(--accent); border-radius: 99px; padding: 8px 14px; }
+.tr-game ul { list-style: none; margin: 0; padding: 4px 12px 12px; display: flex; flex-direction: column; }
+.tr-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; padding: 9px 2px; border-top: 1px solid rgba(255,255,255,.05); }
+.tr-item:first-child { border-top: 0; }
+.tr-item img { width: 20px; height: 40px; filter: grayscale(1) brightness(.55); opacity: .55; }
+.tr-item div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tr-item b { font-size: 15px; color: var(--muted); }
+.tr-item span { font-size: 13px; color: rgba(201,207,245,.6); }
+.tr-item time { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tr-item.got img { filter: none; opacity: 1; }
+.tr-item.got b { color: #fff; }
+.tr-item.got span { color: #c9cff5; }
+.tr-item.platinum.got b { color: #ffcf4a; }
+.tr-empty { text-align: center; color: var(--muted); padding: 40px 0; }
+
+@media (max-width: 420px) {
+  #games { grid-template-columns: 1fr; }
+  .tr-tier { padding: 8px 6px; column-gap: 6px; }
+  .tr-tier b { font-size: 16px; }
+  .tr-tier span { font-size: 10px; letter-spacing: .5px; }
+}
+
+/* trophy count chip on hub cards */
+.tag.troph { display: inline-flex; align-items: center; gap: 4px; }
+.tag.troph img { width: 8px; height: 16px; }
+
+/* hub banner */
+.trophy-banner { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 8px; align-items: center; margin: 4px 0 6px;
+  padding: 12px 16px; border-radius: var(--radius); text-decoration: none; color: #fff; background: linear-gradient(100deg, rgba(255,207,74,.16), rgba(255,255,255,.04) 70%); box-shadow: inset 0 0 0 1px rgba(255,207,74,.25); }
+.trophy-banner:active { transform: translateY(1px); }
+.trophy-banner img { grid-row: span 2; width: 22px; height: 44px; }
+.tb-text { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.tb-text b { font-family: "KFuture", sans-serif; font-size: 16px; letter-spacing: .5px; }
+.tb-text small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.tb-bar { grid-column: 2; height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; }
+.tb-bar i { display: block; width: 0; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffcf4a, #ff9f43); }
+.tb-go { grid-column: 3; grid-row: 1 / span 2; font-size: 30px; line-height: 1; color: var(--accent); }

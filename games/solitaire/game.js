@@ -510,6 +510,7 @@
       store.set("won", store.get("won", 0) + 1);
       const fastest = store.best("bestTime", Math.floor(this.elapsed), true);
       const bestScore = store.best("best", this.score);
+      Arcade.trophies.report("solitaire", { type: "win", draw: this.drawN, time: Math.floor(this.elapsed), score: this.score });
       Kit.sfx(this, "win", { volume: 0.8 });
       Arcade.vibrate([30, 50, 30]);
       this.refreshHud();

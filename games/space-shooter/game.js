@@ -742,6 +742,7 @@
       this.state = "over";
       if (this.pauseBtn) this.pauseBtn.setVisible(false);
       const newBest = this.score > 0 && store.best("best", this.score);
+      Arcade.trophies.report("space-shooter", { type: "over", score: this.score, wave: this.wave, kills: this.kills });
       const before = SHIPS.filter((s) => this.best >= s.need).length;
       if (newBest) this.best = this.score;
       const unlocked = SHIPS.filter((s) => this.best >= s.need).length > before;

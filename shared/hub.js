@@ -48,7 +48,20 @@
 
   function fmt(v) { return typeof v === "number" ? v.toLocaleString() : v; }
 
+  function trophyTag(id) {
+    const T = Arcade.trophies; if (!T || !T.defs[id]) return "";
+    const p = T.progress(id); if (!p.have) return "";
+    return '<span class="tag troph"><img alt="" src="shared/medals/gold.png">' + p.have + "/" + p.total + "</span>";
+  }
+  function paintTrophyCount() {
+    const el = document.getElementById("trophy-count"); if (!el || !Arcade.trophies) return;
+    const p = Arcade.trophies.progress();
+    el.textContent = p.have ? p.have + " of " + p.total + " earned" : p.total + " trophies to earn";
+    const bar = document.getElementById("trophy-bar"); if (bar) bar.style.width = Math.round((p.have / p.total) * 100) + "%";
+  }
+
   function render() {
+    paintTrophyCount();
     grid.innerHTML = "";
     games.filter((g) => current === "All" || g.genre === current).forEach((g, i) => {
       const a = document.createElement("a");
@@ -64,6 +77,7 @@
         '<span class="tag"><span class="ori ' + g.orientation + '"></span>' + g.orientation + "</span>" +
         '<span class="tag">' + g.genre + "</span>" +
         (best !== null ? '<span class="tag best">' + g.best.label + ": " + fmt(shown) + "</span>" : "") +
+        trophyTag(g.id) +
         "</div></div>";
       a.querySelector("h2").textContent = g.title;
       a.querySelector("p").textContent = g.tagline;

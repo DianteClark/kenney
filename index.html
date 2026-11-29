@@ -15,6 +15,7 @@
   <link rel="apple-touch-icon" href="shared/icon-180.png">
   <link rel="stylesheet" href="shared/core.css">
   <link rel="stylesheet" href="shared/hub.css">
+  <link rel="stylesheet" href="shared/trophyroom.css">
 </head>
 <body class="hub">
   <header class="top">
@@ -33,6 +34,12 @@
   </header>
 
   <main>
+    <a class="trophy-banner" href="trophies.html">
+      <img src="shared/medals/gold.png" alt="">
+      <span class="tb-text"><b>Trophy Room</b><small id="trophy-count"></small></span>
+      <span class="tb-bar"><i id="trophy-bar"></i></span>
+      <span class="tb-go" aria-hidden="true">&rsaquo;</span>
+    </a>
     <div class="filters" role="tablist" aria-label="Filter games"></div>
     <section id="grid" class="grid" aria-live="polite"></section>
   </main>
@@ -44,6 +51,7 @@
 
   <script src="shared/core.js"></script>
   <script src="shared/games.js"></script>
+  <script src="shared/trophies.js"></script>
   <script src="shared/hub.js"></script>
 </body>
 </html>

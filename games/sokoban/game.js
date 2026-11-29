@@ -392,6 +392,7 @@
       const next = this.index + 1;
       store.set("last", Math.min(next, LEVELS.length - 1));
       store.set("solved", Object.keys(progress()).length);
+      Arcade.trophies.report("sokoban", { type: "solve", stars, index: this.index });
       Kit.sfx(this, "win", { volume: 0.8 });
       Arcade.vibrate([20, 40, 20]);
       this.crates.forEach((c, i) => this.tweens.add({ targets: c.spr, y: c.spr.y - 14, duration: 160, yoyo: true, delay: i * 70, ease: "Sine.Out" }));

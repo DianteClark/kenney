@@ -584,6 +584,7 @@
     killMob(m) {
       Kit.sfx(this, "die", { volume: 0.5 });
       this.run.kills++;
+      Arcade.trophies.report("dungeon", { type: "kill", kind: m.kind, depth: this.run.depth, kills: this.run.kills, gold: this.run.gold });
       const burst = this.add.particles(m.spr.x, m.spr.y, "td", { frame: 62, lifespan: 300, speed: { min: 60, max: 160 }, scale: { start: 1.5, end: 0 }, quantity: 6, emitting: false }).setDepth(30);
       burst.explode(6); this.time.delayedCall(400, () => burst.destroy());
       this.tweens.add({ targets: m.spr, alpha: 0, scale: 5, duration: 220, onComplete: () => m.spr.destroy() });
@@ -680,6 +681,7 @@
       Kit.sfx(this, "descend", { volume: 0.7 });
       this.run.depth++;
       store.best("best", this.run.depth);
+      Arcade.trophies.report("dungeon", { type: "descend", depth: this.run.depth, kills: this.run.kills, gold: this.run.gold });
       this.run.hp = Math.min(this.run.maxHp, this.run.hp + 2);
       this._leaving = true;
       this.cameras.main.fadeOut(400, 18, 13, 22);
@@ -696,6 +698,7 @@
       const score = r.gold + r.depth * 100 + r.kills * 10;
       store.best("best", r.depth);
       store.best("bestScore", score);
+      Arcade.trophies.report("dungeon", { type: "death", depth: r.depth, kills: r.kills, gold: r.gold });
       if (this.pauseBtn) this.pauseBtn.setVisible(false);
       this.time.delayedCall(900, () => {
         Kit.stopMusic();

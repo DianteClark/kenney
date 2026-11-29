@@ -348,6 +348,7 @@ function finishHole(pickedUp) {
   game.state = "busy";
   const diff = game.strokes - game.hole.par;
   game.scores[game.index] = game.strokes;
+  if (!pickedUp) A.trophies.report("minigolf", { type: "hole", strokes: game.strokes, par: game.hole.par });
   if (!pickedUp) {
     DK.sfx("sink", { volume: 0.8 });
     DK.toast(scoreName(diff, game.strokes), `${game.strokes} stroke${game.strokes > 1 ? "s" : ""} · par ${game.hole.par}`, 1900);
@@ -370,6 +371,7 @@ function endRound() {
   const { strokes, diff } = totals();
   const newBest = store.best("best", strokes, true);
   store.set("rounds", store.get("rounds", 0) + 1);
+  A.trophies.report("minigolf", { type: "round", strokes, diff });
   DK.sfx("round", { volume: 0.8 });
   const stars = diff <= -3 ? 3 : diff <= 0 ? 2 : diff <= 4 ? 1 : 0;
   const best = store.get("best", strokes);

@@ -465,6 +465,7 @@
       if (newBest) this.best = this.score;
       const unlocked = this.unlockedCount() > prevUnlocked;
       store.set("plays", store.get("plays", 0) + 1);
+      Arcade.trophies.report("tappy-plane", { type: "over", score: this.score, stars: this.starsGot });
       const medal = MEDALS.find((m) => this.score >= m.at);
       Kit.sfx(this, newBest && this.score > 0 ? "record" : "gameover", { volume: 0.7 });
       Kit.results(this, {

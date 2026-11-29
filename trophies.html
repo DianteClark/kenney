@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trophy Room · Kenney Arcade</title>
+  <meta name="theme-color" content="#14172b">
+  <link rel="icon" href="shared/icon-192.png">
+  <link rel="apple-touch-icon" href="shared/icon-180.png">
+  <link rel="stylesheet" href="shared/core.css">
+  <link rel="stylesheet" href="shared/hub.css">
+  <link rel="stylesheet" href="shared/trophyroom.css">
+</head>
+<body class="hub">
+  <header class="top">
+    <a class="back-btn" href="./" aria-label="Back to the Arcade"><img src="shared/ui/i_home.png" alt=""></a>
+    <div class="brand">
+      <div>
+        <h1>Trophy Room</h1>
+        <p class="sub" id="summary"></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="tr-overview">
+      <div class="tr-total"><div class="tr-bar"><i id="bar"></i></div><span id="pct"></span></div>
+      <div class="tr-tiers" id="tiers"></div>
+    </section>
+    <div class="filters" role="tablist" aria-label="Show">
+      <button class="chip-btn" data-f="all" aria-selected="true">All</button>
+      <button class="chip-btn" data-f="earned" aria-selected="false">Earned</button>
+      <button class="chip-btn" data-f="locked" aria-selected="false">Still to get</button>
+    </div>
+    <div id="games"></div>
+  </main>
+
+  <footer>
+    <p>Trophies are saved on this device.</p>
+  </footer>
+
+  <script src="shared/core.js"></script>
+  <script src="shared/games.js"></script>
+  <script src="shared/trophies.js"></script>
+  <script src="shared/trophyroom.js"></script>
+</body>
+</html>
