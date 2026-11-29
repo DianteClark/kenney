@@ -19,6 +19,7 @@ GAMES = {  # id: (orientation, start-js)
     "gems": ("portrait", "Kit.go(Kit.game.scene.getScene('Menu'),'Play',{index:0})"),
     "ski": ("portrait", "Kit.game.scene.getScene('Game').startRun()"),
     "foam": ("landscape", "window.__foam.startRound()"),
+    "dominoes": ("landscape", "Kit.go(Kit.game.scene.getScene('Menu'),'Table',{opp:1,level:'normal',theme:'light'})"),
 }
 P, L = (390, 844), (844, 390)
 only = sys.argv[1:] or list(GAMES)

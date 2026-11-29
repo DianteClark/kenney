@@ -45,4 +45,7 @@ window.ARCADE_GAMES = [
   { id: "foam", title: "Foam Fury", tagline: "3D foam-blaster range. 60 seconds, six blasters, don't hit the dummies.",
     orientation: "landscape", genre: "3D", color: "#d9dcf2", best: { key: "best", label: "Best" },
     packs: ["Blaster Kit", "Prototype Kit", "Impact Sounds", "Interface Sounds", "Digital Audio", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
+  { id: "dominoes", title: "Dominoes", tagline: "Classic draw dominoes against up to three rivals. First to 50 wins.",
+    orientation: "landscape", genre: "Cards", color: "#1f6b45", best: { key: "won", label: "Matches won" },
+    packs: ["Domino Pack", "Casino Audio", "Interface Sounds", "Music Jingles", "Music Loops"] },
 ];

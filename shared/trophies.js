@@ -145,6 +145,16 @@
       ["chain", "Kaboom", "Take out 3 targets with one grenade", "bronze", (e) => e.chain >= 3],
       ["arsenal", "Full Arsenal", "Unlock every blaster", "gold", (e) => e.best >= 13000],
     ],
+    dominoes: [
+      ["round", "Domino!", "Win a round", "bronze", (e) => e.type === "round" && e.won],
+      ["block", "Roadblock", "Win a blocked round", "bronze", (e) => e.type === "round" && e.won && e.how === "blocked"],
+      ["big", "Big Haul", "Score 25+ points in one round", "silver", (e) => e.type === "round" && e.points >= 25],
+      ["match", "Table Champ", "Win a match", "bronze", (e) => e.type === "match" && e.won],
+      ["hard", "Bone Master", "Win a match on Hard", "silver", (e) => e.type === "match" && e.won && e.level === "hard"],
+      ["crowd", "Full Table", "Win a match against 3 rivals", "silver", (e) => e.type === "match" && e.won && e.opponents === 3],
+      ["shutout", "Shutout", "Win a match while every rival stays under 15", "gold", (e) => e.type === "match" && e.won && e.rivalsBest < 15],
+      ["themes", "Collector", "Unlock every tile set (10 match wins)", "gold", (e) => e.wins >= 10],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game
