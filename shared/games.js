@@ -18,4 +18,7 @@ window.ARCADE_GAMES = [
   { id: "dungeon", title: "Tiny Delve", tagline: "Turn-based dungeon crawling. Fight, loot and dive as deep as you dare.",
     orientation: "landscape", genre: "RPG", color: "#3a2530", best: { key: "best", label: "Deepest floor" },
     packs: ["Tiny Dungeon", "Mobile Controls", "RPG Audio", "Impact Sounds", "Retro Sounds 1", "Foley Sounds", "Music Jingles", "Music Loops"] },
+  { id: "platformer", title: "Hop Quest", tagline: "Run, jump and stomp through four worlds. Find all three gems in every level.",
+    orientation: "landscape", genre: "Platformer", color: "#c3e3ff", best: { key: "cleared", label: "Levels cleared" },
+    packs: ["New Platformer Pack", "Mobile Controls", "Impact Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
 ];
