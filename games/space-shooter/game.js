@@ -108,18 +108,26 @@
       // Input: relative drag so your finger never hides the ship
       this.dragId = null;
       this.input.on("pointerdown", (p, over) => {
-        if (over.length || this.state !== "play" || this.dragId !== null) return;
+        if (over.length || this.state !== "play") return;
+        // a finger we were tracking may have lifted while the game was paused: take the new one
+        const cur = this.dragId !== null && this.input.manager.pointers.find((q) => q && q.id === this.dragId);
+        if (cur && cur.isDown && cur !== p) return;
         this.dragId = p.id; this.lastX = p.x; this.lastY = p.y;
       });
       this.input.on("pointermove", (p) => {
-        if (p.id !== this.dragId || this.state !== "play" || !this.alive) return;
-        this.player.x = clamp(this.player.x + (p.x - this.lastX) * 1.3, 36, W - 36);
-        this.player.y = clamp(this.player.y + (p.y - this.lastY) * 1.3, 140, H - 50);
-        this.lastX = p.x; this.lastY = p.y;
+        if (p.id !== this.dragId) return;
+        const dx = p.x - this.lastX, dy = p.y - this.lastY;
+        this.lastX = p.x; this.lastY = p.y; // always track, so the ship never jumps after a respawn
+        if (this.state !== "play" || !this.alive) return;
+        this.player.x = clamp(this.player.x + dx * 1.3, 36, W - 36);
+        this.player.y = clamp(this.player.y + dy * 1.3, 140, H - 50);
       });
       const up = (p) => { if (p.id === this.dragId) this.dragId = null; };
       this.input.on("pointerup", up);
       this.input.on("pointerupoutside", up);
+      const drop = () => { this.dragId = null; };
+      this.events.on("pause", drop); this.events.on("resume", drop);
+      this.events.once("shutdown", () => { this.events.off("pause", drop); this.events.off("resume", drop); });
       this.keys = this.input.keyboard ? this.input.keyboard.addKeys("LEFT,RIGHT,UP,DOWN,A,D,W,S") : null;
 
       Kit.music(this, "music", 0.4);

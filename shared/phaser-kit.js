@@ -218,7 +218,13 @@
     };
     showIdle();
     scene.input.on("pointerdown", (p, over) => {
-      if (st.id !== null || over.length || !inZone(p) || (o.enabled && !o.enabled())) return;
+      if (st.id !== null) {
+        // ignore a second thumb, unless the one we were tracking quietly vanished (lifted mid-pause, etc.)
+        const cur = scene.input.manager.pointers.find((q) => q && q.id === st.id);
+        if (cur && cur.isDown) return;
+        st.reset();
+      }
+      if (over.length || !inZone(p) || (o.enabled && !o.enabled())) return;
       st.id = p.id; st.active = true;
       if (o.fixed) { cx = pad.x; cy = pad.y; } else { cx = p.x; cy = p.y; }
       pad.setPosition(cx, cy).setAlpha(0.75); nub.setPosition(cx, cy).setAlpha(0.95);
@@ -243,8 +249,8 @@
     scene.input.on("pointerup", up);
     scene.input.on("pointerupoutside", up);
     st.reset = () => { st.id = null; st.active = false; st.x = st.y = st.mag = 0; showIdle(); };
-    scene.events.on("pause", st.reset);
-    scene.events.once("shutdown", () => scene.events.off("pause", st.reset));
+    scene.events.on("pause", st.reset); scene.events.on("resume", st.reset);
+    scene.events.once("shutdown", () => { scene.events.off("pause", st.reset); scene.events.off("resume", st.reset); });
     return st;
   };
 
