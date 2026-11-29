@@ -394,13 +394,31 @@ window.addEventListener("keyup", (e) => { keys[e.key.length === 1 ? e.key.toLowe
 function steerButton(side) {
   const b = DK.el("div");
   b.style.cssText = `position:fixed;bottom:max(14px,env(safe-area-inset-bottom));${side === "l" ? "left" : "right"}:14px;width:150px;height:150px;border-radius:50%;background:rgba(11,13,28,.28) center/60% no-repeat url(../../shared/mc/dir_${side === "l" ? "left" : "right"}.png);z-index:22;touch-action:none;transition:background-color .1s`;
-  const on = (e) => { e.preventDefault(); touch[side] = true; b.style.backgroundColor = "rgba(255,207,74,.45)"; refreshSteer(); };
-  const off = () => { touch[side] = false; b.style.backgroundColor = "rgba(11,13,28,.28)"; refreshSteer(); };
-  b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+  // track the exact fingers on this button and capture them, so a thumb that drifts a little
+  // off the circle keeps steering until it is actually lifted
+  const fingers = new Set();
+  const paint = () => {
+    touch[side] = fingers.size > 0;
+    b.style.backgroundColor = touch[side] ? "rgba(255,207,74,.45)" : "rgba(11,13,28,.28)";
+    refreshSteer();
+  };
+  b.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); fingers.add(e.pointerId);
+    try { b.setPointerCapture(e.pointerId); } catch (_) { /* pointer already gone */ }
+    paint();
+  });
+  const off = (e) => { fingers.delete(e.pointerId); paint(); };
+  b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("lostpointercapture", off);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  b.release = () => { fingers.clear(); paint(); };
   return b;
 }
 function refreshSteer() { S.steer = touch.l && !touch.r ? 1 : touch.r && !touch.l ? -1 : 0; }
 const steerL = steerButton("l"), steerR = steerButton("r");
+// never leave the car stuck turning if the app is backgrounded mid-press
+const releaseSteer = () => { steerL.release(); steerR.release(); };
+window.addEventListener("blur", releaseSteer);
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseSteer(); });
 if (!A.isTouch) { steerL.style.display = "none"; steerR.style.display = "none"; }
 
 // ---------------------------------------------------------------- HUD & minimap

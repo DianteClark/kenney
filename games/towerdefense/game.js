@@ -385,7 +385,14 @@ function updateEnemies(dt, time) {
 
 // ---------------------------------------------------------------- input
 const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.2);
+// a tile is only picked by a real tap on the board: the finger must go down AND up on the canvas,
+// close together and quickly (so lifting off a menu button or a long drag never builds anything)
+let tapStart = null;
+canvas.addEventListener("pointerdown", (e) => { tapStart = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() }; });
+canvas.addEventListener("pointercancel", () => { tapStart = null; });
 canvas.addEventListener("pointerup", (e) => {
+  const t = tapStart; tapStart = null;
+  if (!t || t.id !== e.pointerId || Math.hypot(e.clientX - t.x, e.clientY - t.y) > 24 || performance.now() - t.t > 800) return;
   if (G.state !== "play" || DK.isPaused()) return;
   ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);

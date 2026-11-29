@@ -67,20 +67,41 @@
   });
 
   // ---------- Buttons ----------
+  /**
+   * Make `hit` behave like a phone button: press on it, lift anywhere near it = click.
+   * The press animation moves `visual` (which may contain `hit`), so we judge the release against
+   * the button's footprint captured at press time, padded for fat fingers, instead of the live
+   * hit area (which used to make taps near the top edge silently fail).
+   */
   function pressable(scene, hit, visual, onClick, sound) {
-    let down = false;
-    const baseY = visual.y;
-    const release = () => { if (!down) return; down = false; visual.y = baseY; visual.setScale(1); };
+    let down = null;
+    const baseY = visual.y, baseScale = visual.scaleX;
+    const restore = () => { visual.y = baseY; visual.setScale(baseScale); };
     hit.setInteractive({ useHandCursor: true });
-    hit.on("pointerdown", () => { down = true; visual.y = baseY + s(4); visual.setScale(0.97); });
-    hit.on("pointerout", release);
-    hit.on("pointerup", () => {
-      if (!down) return;
-      release();
+    hit.on("pointerdown", (p) => {
+      if (down) return;
+      const fixed = hit.scrollFactorX === 0;
+      const r = hit.getBounds(); const pad = s(26);
+      down = { id: p.id, fixed, r: new Phaser.Geom.Rectangle(r.x - pad, r.y - pad, r.width + pad * 2, r.height + pad * 2) };
+      visual.y = baseY + s(4); visual.setScale(baseScale * 0.97);
+    });
+    const up = (p) => {
+      if (!down || p.id !== down.id) return;
+      const d = down; down = null; restore();
+      const cam = scene.cameras.main;
+      const x = d.fixed ? p.x : p.x + cam.scrollX, y = d.fixed ? p.y : p.y + cam.scrollY;
+      if (!d.r.contains(x, y) || !hit.input || !hit.input.enabled) return;
       if (sound !== false) Kit.sfx(scene, sound || "ui-click");
       A.vibrate(8);
       if (onClick) onClick();
-    });
+    };
+    const cancel = () => { if (down) { down = null; restore(); } };
+    scene.input.on("pointerup", up);
+    scene.input.on("pointerupoutside", up);
+    scene.events.on("pause", cancel);
+    const off = () => { scene.input.off("pointerup", up); scene.input.off("pointerupoutside", up); scene.events.off("pause", cancel); };
+    hit.once("destroy", off);
+    scene.events.once("shutdown", off);
   }
 
   /** Text button built from the UI Pack depth buttons (nine-sliced). */
