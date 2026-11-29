@@ -39,4 +39,7 @@ window.ARCADE_GAMES = [
   { id: "gems", title: "Gem Drop", tagline: "Match-3 across 24 levels. Line blasts, bombs and rainbow gems.",
     orientation: "portrait", genre: "Puzzle", color: "#3b2a6e", best: { key: "cleared", label: "Levels cleared" },
     packs: ["Puzzle Pack 2", "Puzzle Pack 1", "Interface Sounds", "Digital Audio", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
+  { id: "ski", title: "Slope Rush", tagline: "Carve through gates, hit the ramps and outrun the yeti.",
+    orientation: "portrait", genre: "Arcade", color: "#dcecff", best: { key: "best", label: "Best (m)" },
+    packs: ["Tiny Ski", "Retro Sounds 2", "Digital Audio", "Impact Sounds", "Foley Sounds", "Music Jingles", "Music Loops"] },
 ];

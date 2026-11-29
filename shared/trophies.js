@@ -125,6 +125,16 @@
       ["all", "Crown Jewels", "Clear all 24 levels", "gold", (e, s) => s.get("cleared", 0) >= 24],
       ["stars", "Flawless", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 24 && Object.values(l).every((v) => v >= 3); }],
     ],
+    ski: [
+      ["k1", "Fresh Powder", "Ski 1,000 m", "bronze", (e) => e.meters >= 1000],
+      ["k3", "Mountain Goat", "Ski 3,000 m", "silver", (e) => e.meters >= 3000],
+      ["k6", "Avalanche", "Ski 6,000 m", "gold", (e) => e.meters >= 6000],
+      ["gates", "Slalom Star", "Pass 8 gates in a row", "silver", (e) => e.streak >= 8],
+      ["air", "Frequent Flyer", "Hit 5 ramps in one run", "bronze", (e) => e.jumps >= 5],
+      ["spin", "Spin Doctor", "Land a spin off a ramp", "bronze", (e) => e.spins >= 1],
+      ["clean", "Clean Run", "Ski 1,500 m without crashing", "silver", (e) => e.crashFree >= 1500],
+      ["yeti", "Yeti Who?", "Stay ahead of the yeti for 1,000 m", "gold", (e) => e.yetiEscape >= 1000],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game

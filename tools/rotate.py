@@ -17,6 +17,7 @@ GAMES = {  # id: (orientation, start-js)
     "bunny": ("portrait", "Kit.game.scene.getScene('Game').startRun()"),
     "topple": ("landscape", "Kit.go(Kit.game.scene.getScene('Menu'),'Level',{index:0})"),
     "gems": ("portrait", "Kit.go(Kit.game.scene.getScene('Menu'),'Play',{index:0})"),
+    "ski": ("portrait", "Kit.game.scene.getScene('Game').startRun()"),
 }
 P, L = (390, 844), (844, 390)
 only = sys.argv[1:] or list(GAMES)
