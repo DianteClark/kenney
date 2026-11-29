@@ -3,7 +3,7 @@
   "use strict";
   let W = 720, H = 1280;
   const store = Arcade.store("space-shooter");
-  const rand = Phaser.Math.FloatBetween, irand = Phaser.Math.Between, pick = Phaser.Utils.Array.GetRandom;
+  const rand = Phaser.Math.FloatBetween, pick = Phaser.Utils.Array.GetRandom;
   const clamp = Phaser.Math.Clamp;
 
   const SHIPS = [
@@ -488,7 +488,7 @@
             if (e.fireT <= 0 && e.state === "fight") {
               if (e.type === "gunner") {
                 e.fireT = 2.3;
-                for (let k = 0; k < 3; k++) this.time.delayedCall(k * 140, () => { if (s.active && this.state === "play") this.enemyShot(s.x, s.y + 36, this.aimAt(e), bulletSpeed + 40); });
+                for (let k = 0; k < 3; k++) this.time.delayedCall(k * 140, () => { if (this.enemies.includes(e) && this.state === "play") this.enemyShot(s.x, s.y + 36, this.aimAt(e), bulletSpeed + 40); });
               } else {
                 e.fireT = 2.6;
                 const base = this.aimAt(e);
@@ -534,7 +534,7 @@
         for (let k = 0; k < n; k++) this.enemyShot(s.x, s.y + 40, (k + off) / n * Math.PI * 2, speed * 0.8, "laserRed08");
         e.fireT = 2.0;
       } else if (e.pattern === 1) { // aimed stream
-        for (let k = 0; k < 6; k++) this.time.delayedCall(k * 110, () => { if (s.active && this.state === "play") this.enemyShot(s.x + (k % 2 ? 50 : -50), s.y + 60, this.aimAt(e), speed + 80); });
+        for (let k = 0; k < 6; k++) this.time.delayedCall(k * 110, () => { if (this.enemies.includes(e) && this.state === "play") this.enemyShot(s.x + (k % 2 ? 50 : -50), s.y + 60, this.aimAt(e), speed + 80); });
         e.fireT = 1.8;
       } else { // fan
         const base = Math.PI / 2;

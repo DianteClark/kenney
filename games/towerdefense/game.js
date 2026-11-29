@@ -353,7 +353,7 @@ function updateEnemies(dt, time) {
       continue;
     }
     e.dist += e.def.speed * dt;
-    const { pos, dir } = pointAt(e.dist);
+    const { pos } = pointAt(e.dist);
     e.obj.position.copy(pos); e.obj.position.y += Math.sin(time * 3 + e.bob) * 0.05;
     e.obj.rotation.y += dt * 2;
     e.bar.position.set(pos.x, pos.y + 0.55 * e.def.scale / 0.42, pos.z);

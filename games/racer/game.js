@@ -156,7 +156,7 @@ function buildTrack(idx) {
     world.add(p);
   }
   // trees everywhere else
-  for (let k = 0; k < 260; k++) {
+  for (let k = 0; k < 170; k++) {
     const x = -90 + rnd() * 260, z = -60 + rnd() * 230;
     const v = new THREE.Vector3(x, 0, z);
     if (nearTrack(v, hw + 5)) continue;
@@ -167,7 +167,7 @@ function buildTrack(idx) {
   // boost pads on the longest straights
   R.boosts = [];
   const curvature = R.samples.map((s, i) => { const o = R.samples[(i + 10) % N]; return Math.abs(s.tan.x * o.tan.z - s.tan.z * o.tan.x); });
-  for (let tries = 0, i = 60; i < N - 40 && R.boosts.length < 3; i += 37) {
+  for (let i = 60; i < N - 40 && R.boosts.length < 3; i += 37) {
     if (curvature[i] < 0.01 && curvature[(i + 20) % N] < 0.01 && !R.boosts.some((b) => Math.abs(b.i - i) < 120)) {
       const s = R.samples[i];
       const pad = new THREE.Group();

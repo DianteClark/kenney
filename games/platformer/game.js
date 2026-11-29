@@ -59,7 +59,9 @@
       const clouds = this.add.tileSprite(0, 0, W, 512, "bg_clouds").setOrigin(0, 0).setAlpha(0.9);
       const hills = this.add.tileSprite(0, H, W, 512, "bg_hills").setOrigin(0, 1);
       Kit.onResize(this, (w, h) => { W = w; H = h; clouds.setSize(w, 512); hills.setSize(w, 512).setY(h); });
-      this.events.on("update", (t, d) => { clouds.tilePositionX += d * 0.01; });
+      const drift = (t, d) => { clouds.tilePositionX += d * 0.01; };
+      this.events.on("update", drift);
+      this.events.once("shutdown", () => this.events.off("update", drift));
       Kit.music(this, "music1", 0.35);
       Kit.fadeIn(this);
       Kit.iconButton(this, 56, 56, "home", { size: 72, color: "grey", sfx: "ui-back", onClick: () => Arcade.home() });
@@ -295,6 +297,7 @@
           const up = () => { this.touch[key] = false; b.setAlpha(0.55); };
           b.on("pointerup", up); b.on("pointerout", up);
           this.events.on("pause", up);
+          this.events.once("shutdown", () => this.events.off("pause", up));
           return b;
         };
         mk("left", "btn-left", 0, 100, 150);

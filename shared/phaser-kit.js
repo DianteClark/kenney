@@ -221,6 +221,7 @@
     scene.input.on("pointerupoutside", up);
     st.reset = () => { st.id = null; st.active = false; st.x = st.y = st.mag = 0; showIdle(); };
     scene.events.on("pause", st.reset);
+    scene.events.once("shutdown", () => scene.events.off("pause", st.reset));
     return st;
   };
 
@@ -243,9 +244,10 @@
     return g;
   };
 
-  Kit.popIn = function (scene, target, delay) {
-    target.setScale(0.6).setAlpha(0);
-    scene.tweens.add({ targets: target, scale: 1, alpha: 1, duration: 320, delay: delay || 0, ease: "Back.Out" });
+  Kit.popIn = function (scene, target, delay, scale) {
+    const to = scale || 1;
+    target.setScale(0.6 * to).setAlpha(0);
+    scene.tweens.add({ targets: target, scale: to, alpha: 1, duration: 320, delay: delay || 0, ease: "Back.Out" });
   };
 
   Kit.floatText = function (scene, x, y, str, color, size) {
@@ -318,10 +320,12 @@
       yy += s(100);
     });
     layer.add(card);
-    Kit.popIn(scene, card, 80);
+    // shrink the card if it would not fit (e.g. landscape phones)
+    const fit = (w, h) => Math.min(1, (h - s(24)) / (ph + s(12)), (w - s(16)) / pw);
+    Kit.popIn(scene, card, 80, fit(W, H));
     dim.setAlpha(0);
     scene.tweens.add({ targets: dim, alpha: 1, duration: 250 });
-    Kit.onResize(scene, (w, h) => { if (!layer.scene) return; dim.setPosition(w / 2, h / 2).setSize(w, h); card.setPosition(w / 2, h / 2 + top / 4); });
+    Kit.onResize(scene, (w, h) => { if (!layer.scene) return; dim.setPosition(w / 2, h / 2).setSize(w, h); card.setPosition(w / 2, h / 2 + top / 4).setScale(fit(w, h)); });
     Kit.fixToScreen(layer);
     return layer;
   };

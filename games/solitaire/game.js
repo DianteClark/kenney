@@ -9,7 +9,6 @@
   const isRed = (c) => c.suit < 2;
   const frameOf = (c) => `card${SUITS[c.suit]}${RANKS[c.rank]}.png`;
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  const FELT = 0x1f6b45;
 
   // ------------------------------------------------------------------
   class Preload extends Phaser.Scene {
@@ -134,7 +133,6 @@
       // card sprites
       this.spr = [];
       for (let id = 0; id < 52; id++) {
-        const c = this.cardById(id);
         const s = this.add.image(W / 2, -200, "backs", this.backKey).setInteractive({ useHandCursor: true, draggable: false });
         s.cardId = id;
         this.spr[id] = s;
@@ -450,9 +448,6 @@
     }
 
     newGame() {
-      if (this.moves > 0 && !this.won) {
-        // count as a loss but keep it simple: just deal again
-      }
       store.set("save", null);
       Kit.go(this, "Table", {});
     }
