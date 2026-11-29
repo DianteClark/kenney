@@ -116,6 +116,15 @@
       ["all", "Demolition Crew", "Clear all 12 levels", "gold", (e, s) => s.get("cleared", 0) >= 12],
       ["stars", "Wrecking Legend", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 12 && Object.values(l).every((v) => v >= 3); }],
     ],
+    gems: [
+      ["first", "Sparkle", "Clear a level", "bronze", ev("win")],
+      ["three", "Polished", "Earn 3 stars on a level", "bronze", (e) => e.type === "win" && e.stars >= 3],
+      ["rainbow", "Over the Rainbow", "Make a rainbow gem", "bronze", (e) => e.rainbows >= 1],
+      ["combo", "Chain Gang", "Set off a 5-step cascade", "silver", (e) => e.combo >= 5],
+      ["big", "Gem Hoard", "Score 30,000 in a level", "silver", (e) => e.type === "win" && e.score >= 30000],
+      ["all", "Crown Jewels", "Clear all 24 levels", "gold", (e, s) => s.get("cleared", 0) >= 24],
+      ["stars", "Flawless", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 24 && Object.values(l).every((v) => v >= 3); }],
+    ],
   };
 
   // ---- normalise into objects + add the automatic master trophy per game
