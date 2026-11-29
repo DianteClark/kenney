@@ -1,0 +1,46 @@
+/* Kenney Arcade – shared styles (hub + game pages) */
+@font-face { font-family: "KFuture"; src: url("fonts/kenney_future-webfont.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "KFutureNarrow"; src: url("fonts/kenney_future_narrow-webfont.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "KPixel"; src: url("fonts/kenney_pixel-webfont.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "KMini"; src: url("fonts/kenney_mini_square-webfont.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "KBlocks"; src: url("fonts/kenney_blocks-webfont.woff2") format("woff2"); font-display: block; }
+
+:root {
+  --bg: #14172b;
+  --bg2: #1d2140;
+  --card: #252a52;
+  --ink: #f4f6ff;
+  --muted: #9aa3d6;
+  --accent: #ffcf4a;
+  --blue: #3c8ce7;
+  --green: #4cc26a;
+  --red: #e5534b;
+  --radius: 18px;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overscroll-behavior: none; }
+
+/* ---------- Game pages ---------- */
+body.game-page { overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: fixed; inset: 0; }
+#game { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#game canvas { display: block; touch-action: none; }
+
+.boot-loader { position: fixed; inset: 0; display: flex; flex-direction: column; gap: 18px; align-items: center; justify-content: center; background: var(--bg); z-index: 50; transition: opacity .35s; }
+.boot-loader.done { opacity: 0; pointer-events: none; }
+.boot-loader .bar { width: min(60vw, 280px); height: 10px; border-radius: 10px; background: #2c3262; overflow: hidden; }
+.boot-loader .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 10px; transition: width .15s; }
+.boot-loader .label { font-family: "KFuture", sans-serif; font-size: 14px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+
+/* ---------- Rotate-device overlay ---------- */
+.rotate-overlay { position: fixed; inset: 0; z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 24px; text-align: center; background: radial-gradient(circle at 50% 40%, #262c5c, #101326 75%); }
+.rotate-overlay.show { display: flex; }
+.rotate-overlay .phone { width: 74px; height: 128px; border: 6px solid var(--ink); border-radius: 16px; position: relative; animation: rotatePhone 2.2s ease-in-out infinite; }
+.rotate-overlay .phone::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 16px; height: 4px; margin-left: -8px; border-radius: 3px; background: var(--ink); }
+.rotate-overlay.to-portrait .phone { animation-name: rotatePhoneBack; }
+.rotate-overlay h2 { margin: 0; font-family: "KFuture", sans-serif; font-size: 24px; letter-spacing: 1px; }
+.rotate-overlay p { margin: 0; color: var(--muted); font-size: 17px; max-width: 280px; line-height: 1.4; }
+.rotate-overlay a { color: var(--accent); font-size: 15px; text-decoration: none; margin-top: 8px; }
+@keyframes rotatePhone { 0%, 20% { transform: rotate(0deg); } 55%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@keyframes rotatePhoneBack { 0%, 20% { transform: rotate(-90deg); } 55%, 80% { transform: rotate(0deg); } 100% { transform: rotate(-90deg); } }

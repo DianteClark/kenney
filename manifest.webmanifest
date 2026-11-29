@@ -1,0 +1,14 @@
+{
+  "name": "Kenney Arcade",
+  "short_name": "Arcade",
+  "description": "Polished browser games built with Kenney's free assets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#14172b",
+  "theme_color": "#14172b",
+  "icons": [
+    { "src": "shared/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "shared/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

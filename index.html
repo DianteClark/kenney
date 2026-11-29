@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kenney Arcade</title>
+  <meta name="description" content="A collection of polished browser games built entirely with Kenney's free game assets.">
+  <meta name="theme-color" content="#14172b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Kenney Arcade">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="shared/icon-192.png">
+  <link rel="apple-touch-icon" href="shared/icon-180.png">
+  <link rel="stylesheet" href="shared/core.css">
+  <link rel="stylesheet" href="shared/hub.css">
+</head>
+<body class="hub">
+  <header class="top">
+    <div class="brand">
+      <img src="shared/icon-192.png" alt="" width="44" height="44">
+      <div>
+        <h1>Kenney Arcade</h1>
+        <p class="sub"><span id="game-count"></span> &middot; pick one and play</p>
+      </div>
+    </div>
+    <div class="toggles" role="group" aria-label="Settings">
+      <button class="toggle" data-key="sound" aria-label="Sound effects"><img alt=""></button>
+      <button class="toggle" data-key="music" aria-label="Music"><img alt=""></button>
+      <button class="toggle" data-key="haptics" aria-label="Vibration"><span class="vib" aria-hidden="true"></span></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="filters" role="tablist" aria-label="Filter games"></div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <p>All art, sound &amp; music by <a href="https://kenney.nl" target="_blank" rel="noopener">Kenney</a> &mdash; released under CC0.</p>
+    <p><a href="https://github.com/DianteClark/kenney" target="_blank" rel="noopener">Source on GitHub</a></p>
+  </footer>
+
+  <script src="shared/core.js"></script>
+  <script src="shared/games.js"></script>
+  <script src="shared/hub.js"></script>
+</body>
+</html>
