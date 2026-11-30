@@ -23,9 +23,9 @@ window.ARCADE_HOWTO = {
     "Play the Daily Deal for a new shuffle every day."] },
   tanks: { goal: "Hold the crossroads as long as you can.", steps: [
     "Left stick drives. Right stick aims and fires.",
-    "Grab the drops: repairs, rapid fire and shields.",
-    "Every fifth wave a heavy boss tank rolls in.",
-    "Your score grows with every tank you stop."] },
+    "Grab the drops: repairs, rapid fire, triple shot and shields.",
+    "Every second wave, choose an upgrade for your tank.",
+    "Every fifth wave a heavy boss tank rolls in."] },
   dungeon: { goal: "Dive as deep as you dare.", steps: [
     "Swipe, use the pad or tap a tile to walk.",
     "Bump into a monster to attack it. Each step is a turn.",

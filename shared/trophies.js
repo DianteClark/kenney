@@ -62,6 +62,8 @@
       ["wave15", "Unbreakable", "Reach wave 15", "gold", (e) => e.wave >= 15],
       ["score", "Heavy Artillery", "Score 10,000 in one battle", "silver", (e) => e.score >= 10000],
       ["score2", "War Hero", "Score 30,000 in one battle", "gold", (e) => e.score >= 30000],
+      ["upgrade", "Tinkerer", "Pick your first upgrade", "bronze", (e) => e.type === "upgrade"],
+      ["loaded", "Fully Loaded", "Stack 8 upgrades in one battle", "gold", (e) => e.type === "upgrade" && e.count >= 8],
     ],
     dungeon: [
       ["floor3", "Into the Dark", "Reach floor 3", "bronze", (e) => e.depth >= 3],

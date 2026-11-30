@@ -25,6 +25,17 @@
   };
 
   // ------------------------------------------------------------------
+  // Upgrades offered between waves: [id, name, description, max stacks]
+  const UPGRADES = [
+    ["armor", "Armor Plating", "+3 max health, heal 3", 5],
+    ["reload", "Quick Loader", "Fire 15% faster", 4],
+    ["shells", "Heavy Shells", "+1 shell damage", 3],
+    ["treads", "Turbo Treads", "Drive 12% faster", 3],
+    ["velocity", "Rail Barrel", "Shells fly 25% faster", 2],
+    ["twin", "Twin Cannon", "Fire two shells side by side", 1],
+    ["repair", "Field Repair Kit", "Slowly regain health", 2],
+  ];
+
   class Preload extends Phaser.Scene {
     constructor() { super("Preload"); }
     preload() {
@@ -50,7 +61,7 @@
       this.state = "title";
       this.shieldRing = null; this.titleUI = null; this.pauseBtn = null; this.toSpawn = null;
       this.best = store.get("best", 0);
-      this.enemies = []; this.pickups = []; this.obstacles = [];
+      this.enemies = []; this.pickups = []; this.obstacles = []; this.up = {}; this.upUI = null;
       this.theme = "Grass";
       this.physics.world.setBounds(0, 0, W, H);
 
@@ -191,20 +202,23 @@
 
     fire(t, angle, speedOverride) {
       const d = t.def;
-      const shots = t.isPlayer && this.spreadT > 0 ? [-0.18, 0, 0.18] : [0];
+      let shots = t.isPlayer && this.spreadT > 0 ? [-0.18, 0, 0.18] : [0];
+      const twin = t.isPlayer && this.up && this.up.twin;
       const barrels = t.barrel2 ? [t.barrel, t.barrel2] : [t.barrel];
       for (const br of barrels) for (const off of shots) {
+        for (const side of twin ? [-1, 1] : [0]) {
         const a = angle + off;
         const len = 40 * d.scale / SC;
-        const x = br.x + Math.cos(angle) * len, y = br.y + Math.sin(angle) * len;
+        const x = br.x + Math.cos(angle) * len + Math.cos(angle + Math.PI / 2) * side * 9, y = br.y + Math.sin(angle) * len + Math.sin(angle + Math.PI / 2) * side * 9;
         const grp = t.isPlayer ? this.pBullets : this.eBullets;
         const b = grp.create(x, y, "tk", T(d.bullet)).setScale(0.8).setRotation(a + Math.PI / 2);
         b.body.setSize(b.width * 0.6, b.width * 0.6);
-        const sp = speedOverride || d.bspeed || 700;
+        const sp = (speedOverride || d.bspeed || 700) * (t.isPlayer ? 1 + 0.25 * (this.up.velocity || 0) : 1);
         b.setVelocity(Math.cos(a) * sp, Math.sin(a) * sp);
-        b.dmg = d.dmg || 1; b.owner = t;
+        b.dmg = (d.dmg || 1) + (t.isPlayer ? this.up.shells || 0 : 0); b.owner = t;
         b.life = 1.6;
         this.layerFx.add(b);
+        }
       }
       const fl = this.add.image(t.barrel.x + Math.cos(angle) * 44 * d.scale / SC, t.barrel.y + Math.sin(angle) * 44 * d.scale / SC, "tk", T("shotOrange")).setRotation(angle - Math.PI / 2).setScale(0.7);
       this.layerFx.add(fl);
@@ -244,9 +258,55 @@
       this.score = 0; this.wave = 0; this.kills = 0;
       this.rapidT = 0; this.spreadT = 0; this.shieldT = 0;
       this.player.hp = this.player.maxHp = 10;
+      this.up = {}; this.regenT = 0;
       this.buildHud();
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ skipTitle: true }) });
       this.time.delayedCall(500, () => this.nextWave());
+    }
+
+    // ---------------- Upgrades ----------------
+    offerUpgrade() {
+      if (this.state !== "play" || this.player.hp <= 0) return;
+      const avail = UPGRADES.filter((u) => (this.up[u[0]] || 0) < u[3]);
+      if (!avail.length) return this.nextWave();
+      const picks = Phaser.Utils.Array.Shuffle(avail.slice()).slice(0, 3);
+      this.state = "upgrade";
+      this.player.setVelocity(0, 0);
+      this.moveStick.reset && this.moveStick.reset(); this.aimStick.reset && this.aimStick.reset();
+      Kit.sfx(this, "pickup", { volume: 0.6, rate: 0.8 });
+      const ui = this.upUI = this.add.container(0, 0).setDepth(1400);
+      Kit.fixToScreen(ui);
+      const dim = this.add.rectangle(W / 2, H / 2, W * 2, H * 2, 0x0b0d1c, 0.72).setInteractive();
+      ui.add(dim);
+      ui.add(Kit.text(this, W / 2, H * 0.17, "CHOOSE AN UPGRADE", 40, "#ffcf4a").setShadow(0, 4, "#000", 0, false, true));
+      const cw = Math.min(330, (W - 120) / 3), ch = 230;
+      picks.forEach((u, i) => {
+        const x = W / 2 + (i - 1) * (cw + 26), y = H * 0.52;
+        const card = this.add.container(x, y);
+        const lv = (this.up[u[0]] || 0) + 1;
+        card.add(Kit.panel(this, 0, 0, cw, ch));
+        card.add(Kit.text(this, 0, -ch / 2 + 46, u[1], 26, "#ffffff"));
+        card.add(this.add.text(0, 4, u[2], Kit.style(20, "#c9cff5", { align: "center", wordWrap: { width: cw - 40 } })).setOrigin(0.5));
+        card.add(Kit.text(this, 0, ch / 2 - 34, u[3] > 1 ? `Level ${lv} / ${u[3]}` : "Unique", 18, "#ffcf4a"));
+        const hit = this.add.rectangle(0, 0, cw, ch, 0xffffff, 0.001);
+        card.add(hit);
+        Kit.tappable(this, hit, card, () => this.takeUpgrade(u), "ui-confirm");
+        ui.add(card);
+        Kit.popIn(this, card, 80 * i);
+      });
+    }
+
+    takeUpgrade(u) {
+      if (this.state !== "upgrade") return;
+      const id = u[0], p = this.player;
+      this.up[id] = (this.up[id] || 0) + 1;
+      if (id === "armor") { p.maxHp += 3; p.hp = Math.min(p.maxHp, p.hp + 3); this.refreshHp(); }
+      Arcade.trophies.report("tanks", { type: "upgrade", count: Object.values(this.up).reduce((a, b) => a + b, 0), up: Object.assign({}, this.up) });
+      const ui = this.upUI; this.upUI = null;
+      this.tweens.add({ targets: ui, alpha: 0, duration: 200, onComplete: () => ui.destroy() });
+      Kit.floatText(this, p.x, p.y - 70, u[1], "#ffcf4a", 28);
+      this.state = "play";
+      this.time.delayedCall(600, () => this.nextWave());
     }
 
     buildHud() {
@@ -359,7 +419,8 @@
         } else if (this.toSpawn && !this.enemies.length) {
           this.toSpawn = null;
           this.addScore(150 * this.wave, W / 2, H * 0.45);
-          this.time.delayedCall(1400, () => this.nextWave());
+          if (this.wave % 2 === 0 || this.wave % 5 === 0) this.time.delayedCall(1200, () => this.offerUpgrade());
+          else this.time.delayedCall(1400, () => this.nextWave());
         }
       }
     }
@@ -380,7 +441,7 @@
       if (mag > 0.15) {
         const want = Math.atan2(my, mx);
         p.heading = Phaser.Math.Angle.RotateTo(p.heading, want, 7 * dt);
-        const sp = p.def.speed * mag * (Math.cos(wrap(want - p.heading)) > 0.3 ? 1 : 0.4);
+        const sp = p.def.speed * (1 + 0.12 * (this.up.treads || 0)) * mag * (Math.cos(wrap(want - p.heading)) > 0.3 ? 1 : 0.4);
         p.setVelocity(Math.cos(want) * sp, Math.sin(want) * sp);
       } else p.setVelocity(0, 0);
       // aim
@@ -392,7 +453,11 @@
         firing = this.mouseFire || (this.keys && this.keys.SPACE.isDown);
       } else if (mag > 0.15 && !this.aimStick.active) p.aim = Phaser.Math.Angle.RotateTo(p.aim, p.heading, 5 * dt);
       p.fireT -= dt;
-      if (firing && p.fireT <= 0) { this.fire(p, p.aim); p.fireT = this.rapidT > 0 ? 0.16 : 0.34; }
+      if (firing && p.fireT <= 0) { this.fire(p, p.aim); p.fireT = (this.rapidT > 0 ? 0.16 : 0.34) * Math.pow(0.85, this.up.reload || 0); }
+      if (this.up.repair && p.hp < p.maxHp) {
+        this.regenT += dt * this.up.repair;
+        if (this.regenT >= 7) { this.regenT = 0; p.hp = Math.min(p.maxHp, p.hp + 1); this.refreshHp(); }
+      }
       // buffs
       this.rapidT = Math.max(0, this.rapidT - dt); this.spreadT = Math.max(0, this.spreadT - dt); this.shieldT = Math.max(0, this.shieldT - dt);
       const buffs = [];
