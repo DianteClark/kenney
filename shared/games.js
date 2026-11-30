@@ -54,4 +54,7 @@ window.ARCADE_GAMES = [
   { id: "marble", title: "Marble Run", tagline: "3D puzzle: spin the track to connect the run, then watch the marble roll home. 60 runs.",
     orientation: "portrait", genre: "3D", color: "#2b2350", best: { key: "cleared", label: "Runs cleared" },
     packs: ["Marble Kit", "Interface Sounds", "Impact Sounds", "Foley Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "fish", title: "Fish Frenzy", tagline: "Eat smaller fish, grow into the Ocean King, and steer clear of anything bigger.",
+    orientation: "landscape", genre: "Arcade", color: "#3fa7e0", best: { key: "best", label: "Best" },
+    packs: ["Fish Pack", "Digital Audio", "Foley Sounds", "Music Jingles", "Music Loops"] },
 ];

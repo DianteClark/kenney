@@ -92,4 +92,9 @@ window.ARCADE_HOWTO = {
     "Pieces that connect to the start light up.",
     "When the run is complete, the marble rolls home.",
     "Use fewer taps to earn more stars."] },
+  fish: { goal: "Eat your way to the top of the food chain.", steps: [
+    "Drag anywhere to swim. Your fish follows your finger's movement.",
+    "Eat fish smaller than you. Anything bigger eats you.",
+    "Eat fast to start a feeding frenzy for bonus points.",
+    "Pufferfish sting until you're big. Watch for the giant eel's warning!"] },
 };

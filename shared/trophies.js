@@ -201,6 +201,15 @@
       ["daily", "Daily Digger", "Crack a Daily Crate", "bronze", (e) => e.type === "daily"],
       ["habit", "Word Habit", "Crack the Daily Crate 3 days in a row", "silver", (e) => e.type === "daily" && e.streak >= 3],
     ],
+    fish: [
+      ["first", "First Bite", "Eat your first fish", "bronze", (e) => e.type === "eat"],
+      ["grow3", "Growing Up", "Grow to Snapper (size 3)", "bronze", (e) => e.type === "grow" && e.level >= 3],
+      ["king", "Ocean King", "Grow to the top size", "gold", (e) => e.type === "grow" && e.level >= 6],
+      ["frenzy", "Feeding Frenzy", "Eat 9 fish in one frenzy", "silver", (e) => e.type === "eat" && e.combo >= 9],
+      ["puffer", "Spiky Snack", "Eat a pufferfish", "silver", (e) => e.type === "eat" && e.kind === "brown"],
+      ["fifty", "Big Appetite", "Eat 50 fish in one swim", "silver", (e) => e.type === "over" && e.eaten >= 50],
+      ["score", "Shark Tank", "Score 10,000 in one swim", "gold", (e) => e.type === "over" && e.score >= 10000],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],
