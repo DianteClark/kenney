@@ -11,11 +11,13 @@ const MAPS = [
   { name: "Meadow", theme: "", waves: 10, path: [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [4, 5], [5, 5], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [7, 1], [8, 1], [9, 1], [9, 2], [9, 3], [9, 4], [9, 5], [10, 5], [11, 5]] },
   { name: "Tundra", theme: "snow-", waves: 12, path: [[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [4, 2], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [9, 5], [10, 5], [10, 4], [10, 3], [11, 3]] },
   { name: "Crystal Valley", theme: "", waves: 15, crystals: true, path: [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5], [3, 5], [4, 5], [4, 4], [4, 3], [4, 2], [4, 1], [5, 1], [6, 1], [7, 1], [7, 2], [7, 3], [7, 4], [7, 5], [8, 5], [9, 5], [9, 4], [9, 3], [10, 3], [11, 3]] },
+  { name: "Frostfall", theme: "snow-", waves: 18, path: [[0, 1], [1, 1], [2, 1], [2, 2], [2, 3], [2, 4], [3, 4], [4, 4], [5, 4], [5, 3], [5, 2], [5, 1], [6, 1], [7, 1], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [9, 5], [10, 5], [10, 4], [10, 3], [10, 2], [11, 2]] },
 ];
 const TOWERS = {
   turret: { name: "Turret", cost: 50, range: 2.3, rate: 0.32, dmg: 2, ammo: "weapon-ammo-bullet", weapon: "weapon-turret", stack: ["tower-round-base", "tower-round-bottom-a", "tower-round-middle-a", "tower-round-top-a"], speed: 12, sfx: "turret", desc: "Fast, light shots" },
   ballista: { name: "Ballista", cost: 80, range: 3.3, rate: 1.05, dmg: 9, ammo: "weapon-ammo-arrow", weapon: "weapon-ballista", stack: ["tower-round-base", "tower-square-bottom-a", "tower-square-middle-a", "tower-square-top-a"], speed: 14, sfx: "arrow", desc: "Long range sniper" },
   cannon: { name: "Cannon", cost: 120, range: 2.6, rate: 1.4, dmg: 7, splash: 0.85, ammo: "weapon-ammo-cannonball", weapon: "weapon-cannon", stack: ["tower-round-base", "tower-round-bottom-b", "tower-round-middle-b", "tower-round-top-b"], speed: 6, arc: 1.2, sfx: "cannon", desc: "Splash damage" },
+  frost: { name: "Frost", cost: 90, range: 2.4, rate: 0.9, dmg: 1.5, chill: 0.55, ammo: "ice", weapon: "tower-round-crystals", stack: ["tower-round-base", "tower-square-bottom-b", "tower-square-middle-b", "tower-square-top-b"], speed: 9, sfx: "turret", desc: "Slows enemies down" },
   catapult: { name: "Catapult", cost: 170, range: 4.2, rate: 2.4, dmg: 14, splash: 1.1, ammo: "weapon-ammo-boulder", weapon: "weapon-catapult", stack: ["tower-round-base", "tower-round-bottom-c", "tower-round-middle-c", "tower-round-top-c"], speed: 5, arc: 2.2, sfx: "catapult", desc: "Huge range & splash" },
 };
 const ENEMIES = {
@@ -61,7 +63,7 @@ async function loadAll() {
   const loader = new GLTFLoader();
   const names = new Set(["tile", "tile-straight", "tile-corner-square", "tile-end", "tile-tree", "tile-tree-double", "tile-rock", "tile-crystal", "tile-hill", "detail-tree", "detail-rocks", "detail-crystal",
     "snow-tile", "snow-tile-straight", "snow-tile-corner-square", "snow-tile-end", "snow-tile-tree", "snow-tile-tree-double", "snow-tile-rock", "snow-tile-crystal", "snow-tile-hill", "snow-detail-tree",
-    "tower-round-crystals", "spawn-round", "selection-a", ...Object.values(TOWERS).flatMap((t) => [...t.stack, t.weapon, t.ammo]), ...Object.values(ENEMIES).map((e) => e.model)]);
+    "tower-round-crystals", "spawn-round", "selection-a", ...Object.values(TOWERS).flatMap((t) => [...t.stack, t.weapon, t.ammo]).filter((k) => k !== "ice"), ...Object.values(ENEMIES).map((e) => e.model)]);
   const sounds = Object.fromEntries(["turret", "arrow", "cannon", "catapult", "boom", "hit", "ufodie", "leak", "build", "coins", "upgrade", "wave", "spawn", "victory", "defeat", "music"].map((k) => [k, `assets/${k}.mp3`]));
   let done = 0; const total = names.size + 1;
   await Promise.all([...[...names].map((n) => new Promise((res) => loader.load(`assets/${n}.glb`, (g) => {
@@ -168,7 +170,7 @@ function buildTower(key, x, z) {
   G.towers.set(x + "," + z, tw);
   rebuildTowerModel(tw, true);
   DK.sfx("build"); A.vibrate(15);
-  A.trophies.report("towerdefense", { type: "build", maps: MAPS.length, towers: G.towers.size });
+  A.trophies.report("towerdefense", { type: "build", maps: MAPS.length, towers: G.towers.size, key });
   refreshHud();
 }
 
@@ -211,14 +213,14 @@ function updateTowers(dt) {
 
 function fire(tw, target, st) {
   const T = TOWERS[tw.key];
-  const ammo = clone(T.ammo);
+  const ammo = T.ammo === "ice" ? new THREE.Mesh(iceGeo, iceMat) : clone(T.ammo);
   const from = new THREE.Vector3(tw.x, tw.muzzleY, tw.z);
   ammo.position.copy(from); ammo.scale.setScalar(T.key === "catapult" ? 0.9 : 1);
   board.add(ammo);
   // lead the target a little
   const lead = target.dist + target.def.speed * (from.distanceTo(target.obj.position) / T.speed) * 0.9;
   const aimAt = pointAt(Math.min(pathLen, lead)).pos;
-  G.shots.push({ obj: ammo, from, to: aimAt, t: 0, dur: from.distanceTo(aimAt) / T.speed, arc: T.arc || 0, dmg: st.dmg, splash: st.splash, target: T.splash ? null : target, key: tw.key });
+  G.shots.push({ obj: ammo, from, to: aimAt, t: 0, dur: from.distanceTo(aimAt) / T.speed, arc: T.arc || 0, dmg: st.dmg, splash: st.splash, target: T.splash ? null : target, key: tw.key, chill: T.chill ? T.chill + 0.12 * (tw.level - 1) : 0 });
   DK.sfx(T.sfx, { volume: tw.key === "turret" ? 0.35 : 0.6, detune: Math.random() * 200 - 100 });
   // recoil
   tw.weapon.position.y -= 0.04; setTimeout(() => { tw.weapon.position.y += 0.04; }, 80);
@@ -240,7 +242,10 @@ function updateShots(dt) {
       if (s.splash) {
         boom(s.to, s.splash);
         for (const e of G.enemies) if (!e.dead && e.obj.position.distanceTo(s.to) < s.splash) damage(e, s.dmg);
-      } else if (s.target && !s.target.dead) { damage(s.target, s.dmg); spark(s.to); }
+      } else if (s.target && !s.target.dead) {
+        if (s.chill) { for (const e of G.enemies) if (!e.dead && e.obj.position.distanceTo(s.to) < s.chill) { e.slowT = 1.8; } frostRing(s.to, s.chill); }
+        damage(s.target, s.dmg); spark(s.to);
+      }
     }
   }
 }
@@ -252,6 +257,13 @@ function boom(pos, r) {
   const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 0.85 }));
   m.position.copy(pos); m.scale.setScalar(0.1); board.add(m);
   G.fx.push({ obj: m, t: 0, dur: 0.35, grow: r });
+}
+const iceGeo = new THREE.IcosahedronGeometry(0.07, 0);
+const iceMat = new THREE.MeshBasicMaterial({ color: 0x9be7ff });
+function frostRing(pos, r) {
+  const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ color: 0xbff0ff, transparent: true, opacity: 0.55 }));
+  m.position.copy(pos); m.scale.setScalar(0.05); board.add(m);
+  G.fx.push({ obj: m, t: 0, dur: 0.3, grow: r });
 }
 function spark(pos) {
   const m = new THREE.Mesh(fxGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
@@ -353,7 +365,9 @@ function updateEnemies(dt, time) {
       if (e.dieT > 0.5) { board.remove(e.obj); G.enemies.splice(i, 1); }
       continue;
     }
-    e.dist += e.def.speed * dt;
+    const slow = e.slowT > 0 ? 0.5 : 1;
+    if (e.slowT > 0) e.slowT -= dt;
+    e.dist += e.def.speed * slow * dt;
     const { pos } = pointAt(e.dist);
     e.obj.position.copy(pos); e.obj.position.y += Math.sin(time * 3 + e.bob) * 0.05;
     e.obj.rotation.y += dt * 2;
@@ -542,7 +556,7 @@ function gameOver(win) {
     store.set("maps", prog);
     store.set("cleared", Object.keys(prog).length);
   }
-  A.trophies.report("towerdefense", { type: "over", win, lives: G.lives, maps: MAPS.length, towers: G.towers.size });
+  A.trophies.report("towerdefense", { type: "over", win, lives: G.lives, maps: MAPS.length, towers: G.towers.size, map: G.mapIdx });
   DK.sfx(win ? "victory" : "defeat", { volume: 0.8 });
   setTimeout(() => DK.results({
     title: win ? "Victory!" : "The keep has fallen",

@@ -44,7 +44,7 @@ window.ARCADE_HOWTO = {
   towerdefense: { goal: "Stop every saucer before it reaches the crystal.", steps: [
     "Tap a grass tile to build a tower.",
     "Tap a tower to upgrade or sell it.",
-    "Each tower type is good against different enemies.",
+    "Mix tower types. Frost towers slow enemies for the others.",
     "Use fast-forward when your defence is ready."] },
   racer: { goal: "Win the race.", steps: [
     "Hold the left or right side of the screen to steer.",

@@ -107,6 +107,8 @@
       ["stars", "Grand Strategist", "3 stars on every map", "gold", (e, s) => { const m = s.get("maps", {}); return Object.keys(m).length >= e.maps && Object.values(m).every((v) => v >= 3); }],
       ["builder", "Architect", "Have 8 towers at once", "bronze", (e) => e.towers >= 8],
       ["maxed", "Fully Upgraded", "Upgrade a tower to max level", "silver", ev("maxed")],
+      ["frostfall", "Thaw Nothing", "Win on Frostfall", "silver", (e) => e.type === "over" && e.win && e.map === 3],
+      ["chill", "Cold Snap", "Build a Frost tower", "bronze", (e) => e.type === "build" && e.key === "frost"],
     ],
     racer: [
       ["podium", "Podium Finish", "Finish in the top 3", "bronze", and(ev("finish"), (e) => e.place <= 3)],
