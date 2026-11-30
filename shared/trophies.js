@@ -210,6 +210,16 @@
       ["fifty", "Big Appetite", "Eat 50 fish in one swim", "silver", (e) => e.type === "over" && e.eaten >= 50],
       ["score", "Shark Tank", "Score 10,000 in one swim", "gold", (e) => e.type === "over" && e.score >= 10000],
     ],
+    islands: [
+      ["first", "Settler", "Build your first cottage", "bronze", (e) => e.type === "build"],
+      ["ten", "Village", "Have 10 buildings on your island", "bronze", (e) => e.type === "build" && e.buildings >= 10],
+      ["clear", "Lumberjack", "Clear a forest", "bronze", (e) => e.type === "clear"],
+      ["max", "Master Builder", "Upgrade a building to level 5", "silver", (e) => e.type === "upgrade" && e.level >= 5],
+      ["chests", "Treasure Hunter", "Grab 10 treasure coins", "silver", (e) => e.type === "chest" && e.chests >= 10],
+      ["away", "Passive Income", "Collect coins earned while you were away", "bronze", (e) => e.type === "offline"],
+      ["million", "Millionaire", "Earn 1,000,000 coins on one island", "silver", (e) => e.type === "earned" && e.earned >= 1e6],
+      ["castle", "Island Complete", "Build the Castle on Meadow Isle", "gold", (e) => e.type === "complete"],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],

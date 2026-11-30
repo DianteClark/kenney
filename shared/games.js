@@ -57,4 +57,7 @@ window.ARCADE_GAMES = [
   { id: "fish", title: "Fish Frenzy", tagline: "Eat smaller fish, grow into the Ocean King, and steer clear of anything bigger.",
     orientation: "landscape", genre: "Arcade", color: "#3fa7e0", best: { key: "best", label: "Best" },
     packs: ["Fish Pack", "Digital Audio", "Foley Sounds", "Music Jingles", "Music Loops"] },
+  { id: "islands", title: "Kenney Islands", tagline: "Idle island builder. Clear the land, build and upgrade, and earn coins even while you're away.",
+    orientation: "portrait", genre: "Idle", color: "#3fa3dc", best: { key: "bestIncome", label: "Income/s" },
+    packs: ["Hexagon Kit", "RPG Audio", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];

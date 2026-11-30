@@ -97,4 +97,9 @@ window.ARCADE_HOWTO = {
     "Eat fish smaller than you. Anything bigger eats you.",
     "Eat fast to start a feeding frenzy for bonus points.",
     "Pufferfish sting until you're big. Watch for the giant eel's warning!"] },
+  islands: { goal: "Grow your island from one cottage to a castle.", steps: [
+    "Tap a grass tile to build. Buildings earn coins every second.",
+    "Tap a building to upgrade it, or rebuild it as something bigger.",
+    "Clear forests to make room. New buildings unlock as you earn.",
+    "Your island keeps earning while you're away. Grab the gold coins that pop up!"] },
 };
