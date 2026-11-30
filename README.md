@@ -27,8 +27,17 @@ A collection of polished, phone-friendly browser games built entirely with [Kenn
 | Word Crate | [play](https://dianteclark.github.io/kenney/games/words/) | Portrait | Letter Tiles Redux, Interface Sounds, Digital Audio, Music Jingles, Music Loops |
 | Marble Run | [play](https://dianteclark.github.io/kenney/games/marble/) | Portrait | Marble Kit, Interface Sounds, Impact Sounds, Foley Sounds, Digital Audio, Music Jingles, Music Loops |
 | Fish Frenzy | [play](https://dianteclark.github.io/kenney/games/fish/) | Landscape | Fish Pack, Digital Audio, Foley Sounds, Music Jingles, Music Loops |
-| Kenney Islands | [play](https://dianteclark.github.io/kenney/games/islands/) | Portrait | Hexagon Kit, RPG Audio, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
+| Kenney Islands (3 islands, sail between them) | [play](https://dianteclark.github.io/kenney/games/islands/) | Portrait | Hexagon Kit, RPG Audio, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
 | Cube Pets Brawl | [play](https://dianteclark.github.io/kenney/games/pets/) | Landscape | Cube Pets, Digital Audio, Impact Sounds, RPG Audio, Music Jingles, Music Loops |
+| Brick Blitz | [play](https://dianteclark.github.io/kenney/games/bricks/) | Portrait | Puzzle Pack 1, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
+| Block Drop | [play](https://dianteclark.github.io/kenney/games/blocks/) | Portrait | Puzzle Pack 1, Impact Sounds, Digital Audio, Music Jingles, Music Loops |
+| Snack Snake | [play](https://dianteclark.github.io/kenney/games/snake/) | Portrait | Pixel Platformer Food Expansion, Retro Sounds 1, Music Loops |
+| Mine Field | [play](https://dianteclark.github.io/kenney/games/mines/) | Portrait | Tank Pack, Board Game Icons, Interface Sounds, Digital Audio, Music Jingles, Music Loops |
+| Four Up | [play](https://dianteclark.github.io/kenney/games/four/) | Portrait | Animal Pack Remastered, Impact Sounds, Interface Sounds, Music Jingles, Music Loops |
+| Pair Up | [play](https://dianteclark.github.io/kenney/games/memory/) | Portrait | Animal Pack Remastered, Interface Sounds, Digital Audio, Music Jingles, Music Loops |
+| Hoop Shot | [play](https://dianteclark.github.io/kenney/games/hoops/) | Portrait | Sports Pack, Impact Sounds, Foley Sounds, Digital Audio, Music Jingles, Music Loops |
+| Moon Lander | [play](https://dianteclark.github.io/kenney/games/lander/) | Landscape | Simple Space, Sci-Fi Sounds, Music Jingles, Music Loops |
+| Road Hop | [play](https://dianteclark.github.io/kenney/games/hop/) | Portrait | Car Kit, Nature Kit, Cube Pets, Digital Audio, Impact Sounds, Foley Sounds, Music Jingles, Music Loops |
 
 Every game includes a title screen, a "How to play" card (shown on your first visit and from the **?** button in every pause menu), trophies that collect in the arcade's **[Trophy Room](https://dianteclark.github.io/kenney/trophies.html)**, a pause menu (Resume / Restart / Arcade), sound and music toggles that are shared across the whole arcade, saved high scores, touch + keyboard controls, and a prompt that asks you to rotate your phone if it's held the wrong way.
 
