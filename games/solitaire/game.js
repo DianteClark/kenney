@@ -38,6 +38,18 @@
   }
 
   // ------------------------------------------------------------------
+  // ---------- Daily Deal: the same shuffle for everyone, every day ----------
+  const dayKey = (d) => { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+  function dailyDeal(key) {
+    let a = key >>> 0;
+    const rnd = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const d = [...Array(52).keys()];
+    for (let i = 51; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+  const dailyStreak = () => { const last = store.get("dailyWon", 0); return last === dayKey() || last === yesterdayKey() ? store.get("dailyStreak", 0) : 0; };
+
   class Title extends Phaser.Scene {
     constructor() { super("Title"); }
     create() {
@@ -85,21 +97,28 @@
       const save = store.get("save", null);
       const bottom = this.add.container(0, 0);
       Kit.anchor(this, bottom, 0.5, 0, 1, 0);
+      const doneToday = store.get("dailyWon", 0) === dayKey();
+      const dailyOpts = { label: doneToday ? "Daily done" : "Daily Deal", color: "yellow", icon: doneToday ? "checkmark" : "star", sfx: "ui-confirm",
+        onClick: () => Kit.go(this, "Table", { daily: dayKey() }) };
       if (save) {
-        bottom.add(Kit.button(this, 0, -300, { label: "Continue", color: "green", icon: "right", w: 380, h: 96, size: 34, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", { resume: true }) }));
-        bottom.add(Kit.button(this, 0, -192, { label: "New game", color: "blue", icon: "plus", w: 380, h: 84, size: 28, onClick: () => Kit.go(this, "Table", {}) }));
+        bottom.add(Kit.button(this, 0, -300, { label: save.daily ? "Continue daily" : "Continue", color: "green", icon: "right", w: 380, h: 96, size: 32, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", { resume: true }) }));
+        bottom.add(Kit.button(this, -105, -192, { label: "New game", color: "blue", icon: "plus", w: 200, h: 80, size: 20, onClick: () => Kit.go(this, "Table", {}) }));
+        bottom.add(Kit.button(this, 105, -192, Object.assign(dailyOpts, { w: 200, h: 80, size: 20 })));
       } else {
-        bottom.add(Kit.button(this, 0, -250, { label: "Deal", color: "green", icon: "right", w: 380, h: 100, size: 38, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", {}) }));
+        bottom.add(Kit.button(this, 0, -300, { label: "Deal", color: "green", icon: "right", w: 380, h: 100, size: 38, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", {}) }));
+        bottom.add(Kit.button(this, 0, -192, Object.assign(dailyOpts, { w: 380, h: 80, size: 26 })));
       }
       const won = store.get("won", 0), played = store.get("played", 0), bestT = store.get("bestTime", null);
-      bottom.add(Kit.text(this, 0, -100, played ? `Won ${won} of ${played}${bestT ? "  ·  Best time " + fmtTime(bestT) : ""}` : "Tap a card to auto-move · drag to place", 22, "#bfe8cf"));
+      const streak = dailyStreak();
+      bottom.add(Kit.text(this, 0, -100, played ? `Won ${won} of ${played} (${Math.round((won / played) * 100)}%)${bestT ? "  ·  Best " + fmtTime(bestT) : ""}` : "Tap a card to auto-move · drag to place", 22, "#bfe8cf"));
+      if (streak) bottom.add(Kit.text(this, 0, -66, `Daily streak: ${streak} day${streak > 1 ? "s" : ""}`, 20, "#ffcf4a"));
     }
   }
 
   // ------------------------------------------------------------------
   class Table extends Phaser.Scene {
     constructor() { super("Table"); }
-    init(data) { this.resume = !!data.resume; this.replay = data.replay || null; }
+    init(data) { this.resume = !!data.resume; this.replay = data.replay || null; this.daily = data.daily || null; }
 
     create() {
       W = this.scale.width; H = this.scale.height;
@@ -113,10 +132,11 @@
       const save = this.resume ? store.get("save", null) : null;
       if (save) {
         this.drawN = save.draw;
-        this.deal = save.deal;
+        this.deal = save.deal; this.daily = save.daily || null;
         this.score = save.score; this.moves = save.moves; this.elapsed = save.time; this.started = save.moves > 0;
         this.st = this.unpack(save.state);
       } else {
+        if (this.daily) { this.drawN = 1; this.replay = dailyDeal(this.daily); }
         this.deal = this.replay || Phaser.Utils.Array.Shuffle([...Array(52).keys()]);
         this.score = 0; this.moves = 0; this.elapsed = 0; this.started = false;
         this.st = this.freshDeal(this.deal);
@@ -182,7 +202,7 @@
     snapshot() { this.history.push({ s: this.pack(), score: this.score, moves: this.moves }); if (this.history.length > 300) this.history.shift(); }
     save() {
       if (this.won) { store.set("save", null); return; }
-      store.set("save", { draw: this.drawN, deal: this.deal, state: this.pack(), score: this.score, moves: this.moves, time: Math.floor(this.elapsed) });
+      store.set("save", { draw: this.drawN, deal: this.deal, daily: this.daily, state: this.pack(), score: this.score, moves: this.moves, time: Math.floor(this.elapsed) });
     }
 
     canFound(card, fi) {
@@ -510,7 +530,12 @@
       store.set("won", store.get("won", 0) + 1);
       const fastest = store.best("bestTime", Math.floor(this.elapsed), true);
       const bestScore = store.best("best", this.score);
-      Arcade.trophies.report("solitaire", { type: "win", draw: this.drawN, time: Math.floor(this.elapsed), score: this.score });
+      let streak = 0;
+      if (this.daily && store.get("dailyWon", 0) !== this.daily && this.daily === dayKey()) {
+        streak = store.get("dailyWon", 0) === yesterdayKey() ? store.get("dailyStreak", 0) + 1 : 1;
+        store.set("dailyWon", this.daily); store.set("dailyStreak", streak);
+      }
+      Arcade.trophies.report("solitaire", { type: "win", draw: this.drawN, time: Math.floor(this.elapsed), score: this.score, daily: !!this.daily, streak });
       Kit.sfx(this, "win", { volume: 0.8 });
       Arcade.vibrate([30, 50, 30]);
       this.refreshHud();
@@ -534,8 +559,8 @@
       }
       this.time.delayedCall(Math.min(n * 70 + 900, 4200), () => {
         Kit.results(this, {
-          title: "You Win!",
-          badge: fastest ? "Fastest time!" : bestScore ? "New best score!" : null,
+          title: this.daily ? "Daily Deal won!" : "You Win!",
+          badge: streak > 1 ? `${streak}-day streak!` : fastest ? "Fastest time!" : bestScore ? "New best score!" : null,
           lines: [["Time", fmtTime(this.elapsed)], ["Moves", this.moves], ["Score", this.score], ["Games won", store.get("won", 0)]],
           buttons: [
             { label: "New deal", color: "green", icon: "right", sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", {}) },

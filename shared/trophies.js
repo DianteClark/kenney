@@ -52,6 +52,8 @@
       ["faster", "Lightning Hands", "Win in under 90 seconds", "gold", and(ev("win"), (e) => e.time < 90)],
       ["ten", "Card Shark", "Win 10 games", "silver", (e, s) => s.get("won", 0) >= 10],
       ["fifty", "Grand Master", "Win 50 games", "gold", (e, s) => s.get("won", 0) >= 50],
+      ["daily", "Daily Dealer", "Win a Daily Deal", "bronze", (e) => e.daily],
+      ["streak", "On a Roll", "Win the Daily Deal 3 days in a row", "gold", (e) => e.streak >= 3],
     ],
     tanks: [
       ["wave3", "Dug In", "Reach wave 3", "bronze", (e) => e.wave >= 3],

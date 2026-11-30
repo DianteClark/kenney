@@ -199,6 +199,10 @@
       this.title = Kit.text(this, 0, 50, `${this.theme.name}  ·  ${this.index % PER_WORLD + 1}`, 32, "#ffffff");
       this.counter = Kit.text(this, 0, 96, "", 22, "#c9cff5");
       this.pauseBtn = Kit.pauseControls(this, [1, -56], 56, { restart: () => this.scene.restart({ index: this.index }) });
+      this.hintBtn = Kit.iconButton(this, 0, 0, "target", { size: 72, color: "yellow", onClick: () => this.hint() });
+      this.hintBtn.setDepth(10);
+      Kit.anchor(this, this.hintBtn, 1, -142, 0, 56);
+      this.hints = 0;
       this.refreshCounter();
 
       // Controls: undo · d-pad · restart
@@ -313,6 +317,7 @@
     }
 
     step(dir) {
+      this.clearHint();
       const [dx, dy] = DIR[dir];
       const nx = this.player.x + dx, ny = this.player.y + dy;
       this.face(dir, false);
@@ -366,6 +371,7 @@
 
     undo() {
       if (this.won || this.busy || !this.history.length) return;
+      this.clearHint();
       const h = this.history.pop();
       Kit.sfx(this, "undo", { volume: 0.5 });
       this.player.x = h.px; this.player.y = h.py;
@@ -381,6 +387,81 @@
       this.refreshCounter();
     }
 
+    // ---------------- Hint: push-optimal solver from the current position ----------------
+    solve() {
+      const cols = this.cols, idx = (x, y) => y * cols + x;
+      const N = this.rows * cols;
+      const floor = new Uint8Array(N), goal = new Uint8Array(N), dead = new Uint8Array(N);
+      this.inside.forEach((k) => { const [x, y] = k.split(",").map(Number); floor[idx(x, y)] = 1; });
+      this.goals.forEach(([x, y]) => { goal[idx(x, y)] = 1; });
+      const F = (x, y) => x >= 0 && y >= 0 && x < cols && y < this.rows && floor[idx(x, y)];
+      for (let y = 0; y < this.rows; y++) for (let x = 0; x < cols; x++) {
+        if (!F(x, y) || goal[idx(x, y)]) continue;
+        const u = !F(x, y - 1), d = !F(x, y + 1), l = !F(x - 1, y), r = !F(x + 1, y);
+        if ((u || d) && (l || r)) dead[idx(x, y)] = 1;
+      }
+      const D = [[0, -1, "up"], [0, 1, "down"], [-1, 0, "left"], [1, 0, "right"]];
+      const reach = (p, boxes) => {
+        const seen = new Uint8Array(N); seen[p] = 1; const q = [p]; let min = p;
+        while (q.length) { const c = q.pop(); if (c < min) min = c; const x = c % cols, y = (c / cols) | 0;
+          for (const [dx, dy] of D) { const n = idx(x + dx, y + dy); if (F(x + dx, y + dy) && !seen[n] && !boxes.has(n)) { seen[n] = 1; q.push(n); } } }
+        return { seen, min };
+      };
+      const start = this.crates.map((c) => idx(c.x, c.y)).sort((a, b) => a - b);
+      const p0 = idx(this.player.x, this.player.y);
+      const key = (b, m) => b.join(",") + "|" + m;
+      const r0 = reach(p0, new Set(start));
+      const seen = new Set([key(start, r0.min)]);
+      let frontier = [{ boxes: start, p: p0, first: null }];
+      let nodes = 0;
+      if (start.every((b) => goal[b])) return "done";
+      while (frontier.length && nodes < 250000) {
+        const next = [];
+        for (const st of frontier) {
+          const bs = new Set(st.boxes); const { seen: rs } = reach(st.p, bs);
+          for (let i = 0; i < st.boxes.length; i++) {
+            const b = st.boxes[i], bx = b % cols, by = (b / cols) | 0;
+            for (const [dx, dy, name] of D) {
+              const from = idx(bx - dx, by - dy), to = idx(bx + dx, by + dy);
+              if (!F(bx - dx, by - dy) || !rs[from] || !F(bx + dx, by + dy) || bs.has(to) || dead[to]) continue;
+              const nb = st.boxes.slice(); nb[i] = to; nb.sort((a, c) => a - c);
+              const nbs = new Set(nb); const m = reach(b, nbs).min;
+              const k = key(nb, m); if (seen.has(k)) continue; seen.add(k); nodes++;
+              const first = st.first || { x: bx, y: by, dir: name, sx: bx - dx, sy: by - dy };
+              if (nb.every((c) => goal[c])) return first;
+              next.push({ boxes: nb, p: b, first });
+            }
+          }
+        }
+        frontier = next;
+      }
+      return null;
+    }
+
+    clearHint() { if (this.hintFx) { this.hintFx.forEach((o) => o.destroy()); this.hintFx = null; } }
+
+    hint() {
+      if (this.won || this.busy) return;
+      this.clearHint();
+      const h = this.solve();
+      if (!h || h === "done") {
+        Kit.sfx(this, "bump", { volume: 0.5 });
+        const t = Kit.text(this, W / 2, H * 0.5, "Stuck! Undo or reset", 34, "#ffcf4a").setDepth(30).setShadow(0, 3, "#000", 0, false, true);
+        this.tweens.add({ targets: t, alpha: 0, y: t.y - 40, delay: 1100, duration: 400, onComplete: () => t.destroy() });
+        return;
+      }
+      this.hints++;
+      Kit.sfx(this, "goal", { volume: 0.4, rate: 1.3 });
+      const ring = this.add.rectangle(h.x * 64 + 32, h.y * 64 + 32, 70, 70).setStrokeStyle(6, 0xffcf4a);
+      const [dx, dy] = DIR[h.dir];
+      const arrow = this.add.image(h.x * 64 + 32 + dx * 52, h.y * 64 + 32 + dy * 52, "icon-" + h.dir).setTint(0xffcf4a).setScale(0.7);
+      const foot = this.add.circle(h.sx * 64 + 32, h.sy * 64 + 32, 14, 0xffcf4a, 0.75);
+      this.board.add([foot, ring, arrow]);
+      this.hintFx = [foot, ring, arrow];
+      this.tweens.add({ targets: [ring, arrow, foot], alpha: { from: 1, to: 0.35 }, yoyo: true, repeat: -1, duration: 420 });
+      this.tweens.add({ targets: arrow, x: arrow.x + dx * 10, y: arrow.y + dy * 10, yoyo: true, repeat: -1, duration: 420 });
+    }
+
     restartLevel() { if (!this.won) this.scene.restart({ index: this.index }); }
 
     win() {
@@ -392,7 +473,7 @@
       const next = this.index + 1;
       store.set("last", Math.min(next, LEVELS.length - 1));
       store.set("solved", Object.keys(progress()).length);
-      Arcade.trophies.report("sokoban", { type: "solve", stars, index: this.index });
+      Arcade.trophies.report("sokoban", { type: "solve", stars, index: this.index, hints: this.hints });
       Kit.sfx(this, "win", { volume: 0.8 });
       Arcade.vibrate([20, 40, 20]);
       this.crates.forEach((c, i) => this.tweens.add({ targets: c.spr, y: c.spr.y - 14, duration: 160, yoyo: true, delay: i * 70, ease: "Sine.Out" }));
