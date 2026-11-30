@@ -4,7 +4,7 @@
   let W = 1560, H = 720;
   const store = Arcade.store("dominoes");
   const D = window.Dominoes;
-  const TARGET = 50;
+  const TARGET = 50, TARGET_FIVES = 100;
   const THEMES = [
     { key: "light", name: "Classic", need: 0 },
     { key: "dark", name: "Midnight", need: 1 },
@@ -46,13 +46,13 @@
       W = this.scale.width; H = this.scale.height;
       felt(this);
       const wins = store.get("won", 0);
-      const opts = this.opts = { opp: store.get("opp", 1), level: store.get("level", 1), theme: store.get("theme", 0) };
+      const opts = this.opts = { opp: store.get("opp", 1), level: store.get("level", 1), theme: store.get("theme", 0), rules: store.get("rules", 0) };
       if (wins < THEMES[opts.theme].need) opts.theme = 0;
       const C = this.add.container(0, 0); Kit.anchor(this, C, 0.5, 0, 0.5, 0);
       const title = Kit.text(this, 0, -270, "DOMINOES", 84, "#ffffff").setShadow(0, 6, "#0e3522", 0, false, true);
       C.add(title); Kit.popIn(this, title);
       // a little fan of tiles under the title
-      this.fan = this.add.container(0, -150); C.add(this.fan);
+      this.fan = this.add.container(0, -172); C.add(this.fan);
       this.paintFan();
       const row = (y, label, values, get, set) => {
         C.add(Kit.text(this, -330, y, label, 26, "#cfe8d8").setOrigin(0, 0.5));
@@ -63,17 +63,19 @@
         const paint = () => btns.forEach((b, i) => { const on = get() === i; b.setAlpha(on ? 1 : 0.45); b.setScale(on ? 1.04 : 0.96); });
         paint();
       };
-      row(-40, "Opponents", ["1", "2", "3"], () => opts.opp - 1, (i) => { opts.opp = i + 1; store.set("opp", opts.opp); });
-      row(45, "Difficulty", LEVELS.map((l) => l[1]), () => opts.level, (i) => { opts.level = i; store.set("level", i); });
+      row(-55, "Opponents", ["1", "2", "3"], () => opts.opp - 1, (i) => { opts.opp = i + 1; store.set("opp", opts.opp); });
+      row(22, "Difficulty", LEVELS.map((l) => l[1]), () => opts.level, (i) => { opts.level = i; store.set("level", i); });
+      row(99, "Rules", ["Draw", "All Fives"], () => opts.rules, (i) => { opts.rules = i; store.set("rules", i); sub.setText(subText()); });
       // theme picker
-      C.add(Kit.text(this, -330, 130, "Tiles", 26, "#cfe8d8").setOrigin(0, 0.5));
-      const prev = Kit.iconButton(this, -60, 130, "left", { size: 62, color: "grey", sfx: "ui-select", onClick: () => this.pickTheme(-1) });
-      const next = Kit.iconButton(this, 290, 130, "right", { size: 62, color: "grey", sfx: "ui-select", onClick: () => this.pickTheme(1) });
-      this.themeText = Kit.text(this, 115, 130, "", 26, "#ffffff");
+      C.add(Kit.text(this, -330, 174, "Tiles", 26, "#cfe8d8").setOrigin(0, 0.5));
+      const prev = Kit.iconButton(this, -60, 174, "left", { size: 62, color: "grey", sfx: "ui-select", onClick: () => this.pickTheme(-1) });
+      const next = Kit.iconButton(this, 290, 174, "right", { size: 62, color: "grey", sfx: "ui-select", onClick: () => this.pickTheme(1) });
+      this.themeText = Kit.text(this, 115, 174, "", 26, "#ffffff");
       C.add([prev, next, this.themeText]);
-      this.playBtn = Kit.button(this, 0, 240, { label: "Deal", color: "green", icon: "right", w: 320, h: 90, size: 34, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", { opp: opts.opp, level: LEVELS[opts.level][0], theme: THEMES[opts.theme].key }) });
+      this.playBtn = Kit.button(this, 0, 258, { label: "Deal", color: "green", icon: "right", w: 320, h: 82, size: 32, sfx: "ui-confirm", onClick: () => Kit.go(this, "Table", { opp: opts.opp, level: LEVELS[opts.level][0], theme: THEMES[opts.theme].key, fives: opts.rules === 1 }) });
       C.add(this.playBtn);
-      const sub = Kit.text(this, 0, 0, `First to ${TARGET} points · Matches won: ${wins}`, 22, "#cfe8d8");
+      const subText = () => opts.rules === 1 ? `All Fives: score when the ends add up to 5, 10, 15… · First to ${TARGET_FIVES}` : `First to ${TARGET} points · Matches won: ${wins}`;
+      const sub = Kit.text(this, 0, 0, subText(), 22, "#cfe8d8");
       Kit.anchor(this, sub, 0.5, 0, 1, -40);
       const fit = () => C.setScale(Math.min(1, this.scale.height / 720));
       fit(); Kit.onResize(this, fit);
@@ -117,6 +119,7 @@
       this.n = this.cfg.opp + 1;
       this.key = this.cfg.theme;
       this.scores = new Array(this.n).fill(0);
+      this.target = this.cfg.fives ? TARGET_FIVES : TARGET;
       this.starter = null;
       this.roundNo = 0;
       this.matchOver = false;
@@ -171,8 +174,8 @@
       Kit.anchor(this, this.boneText, 1, -130, 1, -40);
       this.boneIcon = this.add.image(0, 0, this.key, "tile_empty").setScale(0.2).setTint(0x8a9a90).setAngle(90);
       Kit.anchor(this, this.boneIcon, 1, -230, 1, -40);
-      this.roundText = Kit.text(this, 0, 0, "", 22, "#cfe8d8");
-      Kit.anchor(this, this.roundText, 0, 130, 0, 52);
+      this.roundText = Kit.text(this, 0, 0, "", 22, "#cfe8d8").setOrigin(0, 0.5);
+      Kit.anchor(this, this.roundText, 0, 28, 0, 52);
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart(this.cfg) });
     }
 
@@ -186,7 +189,7 @@
 
     refreshScores() {
       this.seats.forEach((s, p) => s.score.setText(`${this.scores[p]} pts`));
-      this.roundText.setText(`Round ${this.roundNo} · to ${TARGET}`);
+      this.roundText.setText(`${this.cfg.fives ? "All Fives · " : ""}Round ${this.roundNo} · to ${this.target}`);
       if (this.R) this.boneText.setText(`${this.R.boneyard.length} left`);
     }
 
@@ -201,7 +204,7 @@
     // ---------------- round flow ----------------
     async newRound() {
       this.roundNo++;
-      this.R = new D.Round(this.n, { starter: this.starter });
+      this.R = new D.Round(this.n, { starter: this.starter, fives: !!this.cfg.fives });
       this.placed = [];
       this.board.removeAll(true);
       this.markers = this.add.container(0, 0); this.board.add(this.markers);
@@ -239,6 +242,7 @@
       const rec = R.play(p, m.i, m.end);
       this.drawBacks();
       await this.placeTile(rec, { x: from.x, y: from.y }, tile);
+      this.scoreFives(rec);
       this.nextTurn();
     }
 
@@ -326,7 +330,17 @@
       const rec = R.play(0, m.i, m.end);
       this.layoutHand(false);
       await this.placeTile(rec, from, tile);
+      this.scoreFives(rec);
       this.nextTurn();
+    }
+
+    scoreFives(rec) {
+      if (!rec.fives) return;
+      this.scores[rec.by] += rec.fives;
+      this.refreshScores();
+      this.say(rec.by, `+${rec.fives}!`, "#ffcf4a");
+      Kit.sfx(this, "roundwin", { volume: 0.45, rate: 1.4 });
+      if (rec.by === 0) { Arcade.vibrate(15); Arcade.trophies.report("dominoes", { type: "fives", points: rec.fives }); }
     }
 
     drawBacks() {
@@ -447,7 +461,7 @@
       const youWon = o.winner === 0;
       Kit.sfx(this, youWon ? "roundwin" : "roundlose", { volume: 0.7 });
       if (youWon) Arcade.vibrate([20, 40, 20]);
-      const champ = this.scores.findIndex((v) => v >= TARGET);
+      const champ = this.scores.findIndex((v) => v >= this.target);
       Arcade.trophies.report("dominoes", { type: "round", won: youWon, how: o.how, points: youWon ? o.points : 0 });
       const lines = this.scores.map((v, p) => [NAMES[p] + (p === o.winner ? " ★" : ""), p !== o.winner && o.totals[p] ? `${v}  (−${o.totals[p]})` : String(v)]);
       if (champ >= 0) return this.matchEnd(champ, lines);
@@ -470,7 +484,7 @@
       }
       store.set("played", store.get("played", 0) + 1);
       const rivalsBest = Math.max(...this.scores.filter((_, p) => p !== 0));
-      Arcade.trophies.report("dominoes", { type: "match", won: youWon, level: this.cfg.level, opponents: this.n - 1, rivalsBest, wins: store.get("won", 0) });
+      Arcade.trophies.report("dominoes", { type: "match", won: youWon, level: this.cfg.level, opponents: this.n - 1, rivalsBest, wins: store.get("won", 0), fives: !!this.cfg.fives });
       const wins = store.get("won", 0);
       const unlocked = THEMES.find((t) => t.need === wins && youWon);
       if (this.pauseBtn) this.pauseBtn.setVisible(false);

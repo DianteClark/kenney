@@ -187,6 +187,8 @@
       ["crowd", "Full Table", "Win a match against 3 rivals", "silver", (e) => e.type === "match" && e.won && e.opponents === 3],
       ["shutout", "Shutout", "Win a match while every rival stays under 15", "gold", (e) => e.type === "match" && e.won && e.rivalsBest < 15],
       ["themes", "Collector", "Unlock every tile set (10 match wins)", "gold", (e) => e.wins >= 10],
+      ["fives", "High Five", "Score 15 or more with one tile in All Fives", "silver", (e) => e.type === "fives" && e.points >= 15],
+      ["fiveswin", "Count to a Hundred", "Win an All Fives match", "gold", (e) => e.type === "match" && e.won && e.fives],
     ],
     words: [
       ["first", "First Words", "Crack your first crate", "bronze", (e) => e.type === "level" && e.cleared >= 1],

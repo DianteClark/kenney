@@ -28,6 +28,8 @@
       this.passes = 0;
       this.missing = Array.from({ length: players }, () => new Set()); // numbers each player showed they lack
       this.over = null;
+      this.fives = !!opts.fives;
+      this.endRec = { L: null, R: null };
       // who opens: the forced opener (highest double, else highest tile) unless a previous winner starts
       if (opts.starter != null) { this.turn = opts.starter; this.forced = null; }
       else {
@@ -67,10 +69,29 @@
       this.hands[p].splice(i, 1);
       const rec = { tile: t, end: side, near, far, by: p };
       this.chain.push(rec);
+      if (side == null) this.endRec = { L: rec, R: rec }; else this.endRec[side] = rec;
+      if (this.fives) { const sum = this.endSum(); rec.fives = sum > 0 && sum % 5 === 0 ? sum : 0; }
       this.passes = 0;
       if (!this.hands[p].length) this.finish(p, "domino");
       else this.turn = (p + 1) % this.n;
       return rec;
+    }
+
+    // All Fives: the open ends added up (a double at an end counts both halves)
+    endSum() {
+      if (this.chain.length === 1) { const t = this.chain[0].tile; return t[0] + t[1]; }
+      let sum = 0;
+      for (const e of ["L", "R"]) { const rec = this.endRec[e]; sum += this.ends[e] * (isDouble(rec.tile) ? 2 : 1); }
+      return sum;
+    }
+    // what a move would score in All Fives, without playing it
+    fivesFor(p, m) {
+      const t = this.hands[p][m.i];
+      if (!this.chain.length) { const v = t[0] + t[1]; return v % 5 === 0 ? v : 0; }
+      const open = this.ends[m.end], far = t[0] === open ? t[1] : t[0];
+      const other = m.end === "L" ? "R" : "L", oRec = this.endRec[other];
+      const sum = far * (isDouble(t) ? 2 : 1) + this.ends[other] * (isDouble(oRec.tile) ? 2 : 1);
+      return sum > 0 && sum % 5 === 0 ? sum : 0;
     }
 
     draw(p) {
@@ -111,6 +132,7 @@
       for (const m of ms) {
         const t = h[m.i];
         let s = pips(t) + (isDouble(t) ? 4 : 0);                       // dump heavy tiles and awkward doubles
+        if (this.fives) s += this.fivesFor(p, m) * (level === "hard" ? 2 : 1.2);
         if (level === "hard" && this.chain.length) {
           const open = this.ends[m.end];
           const far = t[0] === open ? t[1] : t[0];
