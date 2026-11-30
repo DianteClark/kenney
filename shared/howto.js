@@ -15,7 +15,7 @@ window.ARCADE_HOWTO = {
     "Swipe or use the arrows to walk.",
     "You can push crates, but never pull them.",
     "Undo is free. Restart if you get stuck.",
-    "Solve in the fewest moves to earn all three stars."] },
+    "Push as few times as you can for three stars. Stuck? Tap the hint."] },
   solitaire: { goal: "Move every card to the four foundations.", steps: [
     "Build down in alternating colours on the table.",
     "Tap a card to send it to the best spot, or drag it.",

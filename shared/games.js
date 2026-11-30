@@ -6,7 +6,7 @@ window.ARCADE_GAMES = [
   { id: "space-shooter", title: "Nova Patrol", tagline: "Blast through waves of fighters and take down the mothership.",
     orientation: "portrait", genre: "Shooter", color: "#3a2a5e", best: { key: "best", label: "High" },
     packs: ["Space Shooter Remastered", "Space Shooter Extension", "Explosion Pack", "Sci-Fi Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
-  { id: "sokoban", title: "Crate Push", tagline: "Classic box-pushing puzzles across four worlds. Every level is solvable.",
+  { id: "sokoban", title: "Crate Push", tagline: "Box-pushing puzzles across five worlds, with a hint whenever you need one.",
     orientation: "portrait", genre: "Puzzle", color: "#3b4a5e", best: { key: "solved", label: "Solved" },
     packs: ["Sokoban Pack", "Mobile Controls", "Impact Sounds", "Foley Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
   { id: "solitaire", title: "Solitaire", tagline: "Klondike with draw 1 or 3, unlimited undo, hints and auto-finish.",

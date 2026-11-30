@@ -10,6 +10,7 @@
     { name: "Garden", ground: "ground_05", wall: "block_07", crate: "crate_01", crateOn: "crate_11", goal: "environment_14", bg: 0x274233 },
     { name: "Harbor", ground: "ground_03", wall: "block_06", crate: "crate_04", crateOn: "crate_09", goal: "environment_08", bg: 0x213650 },
     { name: "Foundry", ground: "ground_04", wall: "block_02", crate: "crate_03", crateOn: "crate_08", goal: "environment_05", bg: 0x45302a },
+    { name: "Vault", ground: "ground_01", wall: "block_04", crate: "crate_05", crateOn: "crate_10", goal: "environment_10", bg: 0x33291d },
   ];
   const DIR = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
   const POSE = {
@@ -74,12 +75,12 @@
       C.add(Kit.text(this, 0, 372, `STARS  ${totalStars()} / ${LEVELS.length * 3}`, 26, "#ffcf4a"));
 
       // World tabs
-      const tabY = 470, tabW = 158;
+      const tabY = 470, tabW = 128;
       WORLDS.forEach((w, i) => {
-        const x = (i - 1.5) * (tabW + 12);
+        const x = (i - (WORLDS.length - 1) / 2) * (tabW + 10);
         const open = unlocked(i * PER_WORLD);
         const sel = i === this.world;
-        const b = Kit.button(this, x, tabY, { label: open ? w.name : "", icon: open ? null : "locked", color: sel ? "yellow" : "grey", w: tabW, h: 70, size: 16, sfx: "ui-select",
+        const b = Kit.button(this, x, tabY, { label: open ? w.name : "", icon: open ? null : "locked", color: sel ? "yellow" : "grey", w: tabW, h: 70, size: 15, sfx: "ui-select",
           onClick: () => { if (open && !sel) this.scene.restart({ world: i }); } });
         if (!open) b.setAlpha(0.6);
         C.add(b);

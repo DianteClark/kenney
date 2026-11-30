@@ -44,6 +44,8 @@
       ["half", "Heavy Lifter", "Solve 18 puzzles", "silver", (e, s) => s.get("solved", 0) >= 18],
       ["all", "Crate Master", "Solve all 36 puzzles", "gold", (e, s) => s.get("solved", 0) >= 36],
       ["stars", "Perfectionist", "Earn 3 stars on 12 levels", "gold", (e, s) => Object.values(s.get("stars", {})).filter((v) => v >= 3).length >= 12],
+      ["vault", "Vault Cracker", "Solve all 45 puzzles, Vault included", "gold", (e, s) => s.get("solved", 0) >= 45],
+      ["helper", "Second Opinion", "Use a hint and still solve the puzzle", "bronze", (e) => e.type === "solve" && e.hints > 0],
     ],
     solitaire: [
       ["first", "Royal Flush", "Win a game", "bronze", ev("win")],
