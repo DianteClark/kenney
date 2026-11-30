@@ -55,7 +55,7 @@ window.ARCADE_HOWTO = {
     "Tilt your phone or hold the sides to steer.",
     "Springs, wings and jetpacks shoot you skyward.",
     "Bounce on monsters to beat them. Touching their sides hurts.",
-    "Collect carrots to unlock new bunnies."] },
+    "Save up carrots to buy a jetpack head start."] },
   topple: { goal: "Knock out every alien.", steps: [
     "Drag back on the slingshot, aim and let go.",
     "Wood breaks easily. Stone and metal need heavy shots.",

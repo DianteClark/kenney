@@ -129,6 +129,8 @@
       ["bop", "Bunny Bop", "Stomp 8 enemies in one run", "silver", (e) => e.stomps >= 8],
       ["boing", "Boing Boing", "Use 6 springs in one run", "bronze", (e) => e.springs >= 6],
       ["loaded", "Fully Loaded", "Use a jetpack, wings and a bubble in one run", "gold", (e) => ["jetpack", "wings", "bubble"].every((k) => (e.used || []).includes(k))],
+      ["carrot", "Carrot Top", "Collect 10 carrots in one run", "bronze", (e) => e.type === "over" && e.carrots >= 10],
+      ["launch", "Rocket Start", "Begin a run with a jetpack head start", "silver", (e) => e.type === "over" && e.headstart],
     ],
     topple: [
       ["first", "First Topple", "Clear a level", "bronze", ev("win")],

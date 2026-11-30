@@ -15,6 +15,7 @@
     { key: "bunny1", name: "Biscuit", need: 0, perk: "The original hopper" },
     { key: "bunny2", name: "Lilac", need: 1500, perk: "Reach 1,500 to unlock" },
   ];
+  const HEADSTART = 25; // carrots for a jetpack launch
   const POWER = {
     jetpack: { icon: "powerup_jetpack", time: 2.4, lift: 1650 },
     wings: { icon: "powerup_wings", time: 3.0, lift: 1150 },
@@ -160,6 +161,21 @@
         ui.add(this.ctrlBtn);
         this.paintControl();
       } else this.control = "touch";
+      // carrot bank + jetpack head start
+      const bank = store.get("carrots", 0);
+      const on = store.get("headstart", false) && bank >= HEADSTART;
+      this.hsBtn = Kit.button(this, 0, 0, { label: `Jetpack start: ${on ? "ON" : "OFF"}`, color: on ? "yellow" : "grey", w: 360, h: 70, size: 20, sfx: "ui-toggle",
+        onClick: () => {
+          const b = store.get("carrots", 0);
+          if (b < HEADSTART) { Kit.sfx(this, "ui-error"); this.toastMsg(`Collect ${HEADSTART - b} more carrots`); return; }
+          const v = !store.get("headstart", false); store.set("headstart", v);
+          this.hsBtn.label.setText(`Jetpack start: ${v ? "ON" : "OFF"}`);
+          this.hsBtn.bg.setTexture(`ui-rectangle-${v ? "yellow" : "grey"}`);
+        } });
+      Kit.anchor(this, this.hsBtn, 0.5, 0, 1, -122);
+      const bankT = Kit.text(this, 0, 0, `${bank} carrots  ·  ${HEADSTART} per jetpack start`, 20, "#2b3a66");
+      Kit.anchor(this, bankT, 0.5, 0, 1, -58);
+      ui.add([this.hsBtn, bankT]);
       const help = Kit.text(this, 0, 0, this.best ? `Best  ${this.best.toLocaleString()}` : "Bounce up. Don't fall!", 26, "#2b3a66");
       Kit.anchor(this, help, 0.5, 0, 1, -200);
       ui.add(help);
@@ -222,6 +238,12 @@
       this.player.setVisible(true).setFrame(F(this.bk + "_jump"));
       this.vy = -JUMP; Kit.sfx(this, "jump", { volume: 0.5 });
       this.buildHud();
+      const bank = store.get("carrots", 0);
+      if (store.get("headstart", false) && bank >= HEADSTART) {
+        store.set("carrots", bank - HEADSTART);
+        this.stats.headstart = true;
+        this.time.delayedCall(150, () => { this.startPower("jetpack"); this.power.t = 4.2; });
+      }
       if (!store.get("tutorialSeen", false)) this.showTutorial();
     }
 
@@ -234,7 +256,9 @@
       this.powIcon = this.add.image(46, 124, "j", F("powerup_empty")).setScale(0.6).setVisible(false);
       this.powBarBg = this.add.rectangle(76, 124, 110, 14, 0x000000, 0.25).setOrigin(0, 0.5).setVisible(false);
       this.powBar = this.add.rectangle(76, 124, 110, 14, 0xffcf4a).setOrigin(0, 0.5).setVisible(false);
-      hud.add([this.scoreText, ci, this.coinText, this.powIcon, this.powBarBg, this.powBar]);
+      const cr = this.add.image(170, 56, "j", F("carrot")).setScale(0.42).setAngle(-20);
+      this.carrotText = this.add.text(196, 56, "0", Kit.style(30, "#ffffff", { align: "left" })).setOrigin(0, 0.5).setStroke("#2b3a66", 8);
+      hud.add([this.scoreText, ci, this.coinText, cr, this.carrotText, this.powIcon, this.powBarBg, this.powBar]);
       Kit.fixToScreen(hud);
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ skipTitle: true }) });
     }
@@ -303,8 +327,9 @@
         const cx = (x + W / 2 + rand(-120, 120)) % W;
         this.addPlatform(clamp(cx, margin, W - margin), y - rand(60, 120), { crumble: true });
       }
-      if (!p.spring && Math.random() < 0.45) this.addCoin(p);
       const climbed = this.groundY - y;
+      if (!p.spring && Math.random() < 0.45) this.addCoin(p);
+      else if (!p.spring && climbed > 500 && Math.random() < 0.16) this.addCarrot(p);
       if (climbed > 900 && Math.random() < 0.035) this.addPower(p);
       if (climbed > 1400 && Math.random() < 0.06 + 0.16 * d) this.addEnemy(y - rand(110, 160), d);
       // every theme change gets a little cloud for decoration
@@ -323,6 +348,14 @@
       c.anims.setProgress(Math.random());
       this.layerItems.add(c);
       this.items.push({ s: c, kind: "coin", metal: kind, plat: p, off: 0, value: kind === "gold" ? 10 : kind === "silver" ? 5 : 1, r: 28 });
+    }
+
+    addCarrot(p) {
+      const gold = Math.random() < 0.12;
+      const c = this.add.image(p.x, p.top - 54, "j", F(gold ? "carrot_gold" : "carrot")).setScale(0.55);
+      this.tweens.add({ targets: c, angle: { from: -10, to: 10 }, yoyo: true, repeat: -1, duration: 600, ease: "Sine.InOut" });
+      this.layerItems.add(c);
+      this.items.push({ s: c, kind: "carrot", value: gold ? 5 : 1, plat: p, off: 0, r: 30 });
     }
 
     addPower(p) {
@@ -558,6 +591,13 @@
           Kit.sfx(this, "coin", { volume: 0.5, rate: it.metal === "gold" ? 1.3 : it.metal === "silver" ? 1.15 : 1 });
           Kit.floatText(this, it.s.x, it.s.y - 20, "+" + it.value, it.metal === "gold" ? "#ffcf4a" : "#ffffff", 26);
           this.tweens.add({ targets: it.s, y: it.s.y - 40, alpha: 0, scale: 0.7, duration: 220, onComplete: () => it.s.destroy() });
+        } else if (it.kind === "carrot") {
+          this.stats.carrots = (this.stats.carrots || 0) + it.value;
+          this.carrotText.setText(String(this.stats.carrots));
+          Kit.sfx(this, "coin", { volume: 0.55, rate: 0.8 });
+          Kit.floatText(this, it.s.x, it.s.y - 20, "+" + it.value, "#ff9d3b", 26);
+          this.tweens.killTweensOf(it.s);
+          this.tweens.add({ targets: it.s, y: it.s.y - 40, alpha: 0, scale: 0.8, duration: 220, onComplete: () => it.s.destroy() });
         } else {
           this.tweens.killTweensOf(it.s);
           it.s.destroy();
@@ -670,7 +710,10 @@
       if (newBest) this.best = score;
       const unlocked = BUNNIES.filter((b) => this.best >= b.need).length > before;
       store.set("plays", store.get("plays", 0) + 1);
-      Arcade.trophies.report("bunny", { type: "over", score, coins: this.stats.coins, stomps: this.stats.stomps, springs: this.stats.springs, used: Object.keys(this.stats.used) });
+      const runCarrots = this.stats.carrots || 0;
+      store.set("carrots", store.get("carrots", 0) + runCarrots);
+      store.set("carrotsTotal", store.get("carrotsTotal", 0) + runCarrots);
+      Arcade.trophies.report("bunny", { type: "over", score, carrots: runCarrots, headstart: !!this.stats.headstart, coins: this.stats.coins, stomps: this.stats.stomps, springs: this.stats.springs, used: Object.keys(this.stats.used) });
       this.time.delayedCall(500, () => {
         Kit.stopMusic();
         Kit.sfx(this, newBest ? "record" : "gameover", { volume: 0.7 });
@@ -678,7 +721,7 @@
           title: newBest ? "New Best!" : "Splat!",
           topImage: { key: "j", frame: F(this.bk + "_hurt"), scale: 0.6, space: 70 },
           badge: unlocked ? "New bunny unlocked!" : null,
-          lines: [["Score", score.toLocaleString()], ["Height", Math.floor(this.maxClimb / 10).toLocaleString()], ["Coins", this.stats.coins], ["Best", this.best.toLocaleString()]],
+          lines: [["Score", score.toLocaleString()], ["Height", Math.floor(this.maxClimb / 10).toLocaleString()], ["Coins", this.stats.coins], ["Carrots", "+" + runCarrots], ["Best", this.best.toLocaleString()]],
           buttons: [
             { label: "Bounce again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => { Kit.music(this, "music", 0.4); this.scene.restart({ skipTitle: true }); } },
             { label: "Menu", color: "blue", icon: "menuGrid", onClick: () => { Kit.music(this, "music", 0.4); this.scene.restart({ skipTitle: false }); } },
