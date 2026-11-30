@@ -15,7 +15,8 @@
     skiers: [[70, 71], [82, 83]], yeti: [78, 79, 80],
   };
   const SKIERS = [{ name: "Juniper", need: 0 }, { name: "Frost", need: 1500 }];
-  const YETI_AT = 2000;        // metres before the yeti joins in
+  const YETI_AT = 2000;
+  const SLALOM_GATES = 30, MISS_PENALTY = 3;        // metres before the yeti joins in
 
   // pixel font from the sheet: digits 84-93, ":" 94, A-Z 96-121, "!" 122, "." 131
   function glyph(ch) {
@@ -70,6 +71,8 @@
       if (this.best < SKIERS[this.skierIdx].need) this.skierIdx = 0;
       this.objs = []; this.trail = []; this.gates = [];
       this.dist = 0; this.score = 0; this.lives = 3; this.combo = 0;
+      this.mode = store.get("mode", "endless");
+      this.slalom = { spawned: 0, passed: 0, missed: 0, t: 0, done: false }; this.finishY = null;
       this.stats = { gates: 0, bestCombo: 0, jumps: 0, spins: 0, crashes: 0, crashFreeTo: 0, yetiSince: null };
       this.v = 0; this.heading = 0; this.air = 0; this.inv = 0; this.boost = 0; this.fallen = 0; this.spin = 0; this.lanes = [];
       this.corridor = W / 2; this.row = 0;
@@ -121,11 +124,23 @@
       const help = Kit.text(this, 0, 0, this.best ? `Best  ${this.best.toLocaleString()} m` : "Hold left or right to carve. Watch for the yeti!", 24, "#2b3a66", { wordWrap: { width: W - 80 } });
       Kit.anchor(this, help, 0.5, 0, 1, -160);
       ui.add([this.playBtn, help]);
+      const modeBtns = ["endless", "slalom"].map((m, i) => {
+        const b = Kit.button(this, 0, 0, { label: m === "endless" ? "Endless" : "Slalom", color: this.mode === m ? "yellow" : "grey", w: 200, h: 66, size: 22, sfx: "ui-select",
+          onClick: () => { this.mode = m; store.set("mode", m); modeBtns.forEach((q, k) => q.bg.setTexture(`ui-rectangle-${["endless", "slalom"][k] === m ? "yellow" : "grey"}`)); help.setText(this.modeHelp()); } });
+        Kit.anchor(this, b, 0.5, (i - 0.5) * 214, 1, -352);
+        ui.add(b); return b;
+      });
+      help.setText(this.modeHelp());
       ui.add(Kit.iconButton(this, 56, 56, "home", { size: 72, color: "grey", sfx: "ui-back", onClick: () => Arcade.home() }));
       ui.add(Kit.anchor(this, Kit.settingToggle(this, 0, 56, "sound", { size: 72, color: "grey" }), 1, -140));
       ui.add(Kit.anchor(this, Kit.settingToggle(this, 0, 56, "music", { size: 72, color: "grey" }), 1, -56));
       this.skier.setVisible(false);
       this.refreshSkier();
+    }
+
+    modeHelp() {
+      if (this.mode === "slalom") { const b = store.get("slalomBest", null); return b ? `Best slalom  ${b.toFixed(1)} s` : `${SLALOM_GATES} gates against the clock. Missed gate +${MISS_PENALTY} s`; }
+      return this.best ? `Best  ${this.best.toLocaleString()} m` : "Hold left or right to carve. Watch for the yeti!";
     }
 
     pickSkier(d) {
@@ -151,6 +166,7 @@
       this.skier.setVisible(true).setFrame(T.skiers[this.skierIdx][0]);
       this.v = 160;
       this.buildHud();
+      if (this.mode === "slalom") this.lifeIcons.forEach((l) => l.setVisible(false));
       Kit.sfx(this, "swoosh", { volume: 0.6 });
     }
 
@@ -196,8 +212,15 @@
       this.lanes.push({ y, x: lane });
       // decoration first
       if (Math.random() < 0.06) { const tr = this.addObj(pick(T.tracks), rand(60, W - 60), y, "decor", { r: 0, dec: true }); tr.spr.setDepth(-10); }
-      if (!safe && this.row % 34 === 0) { this.liftRow(y); this.spawnY += 150; return; }
-      if (!safe && this.row % 11 === 5) this.gateAt(lane, y, half + 40);
+      const sl = this.mode === "slalom" && this.state === "play";
+      if (sl && !safe && this.slalom.spawned >= SLALOM_GATES) {
+        // finish line: a row of flags with a clear lane, then open snow
+        if (!this.slalom.finishRow) { this.slalom.finishRow = true; this.finishY = y; for (let fx = 40; fx < W; fx += 80) if (Math.abs(fx - lane) > 120) this.addObj(fx % 160 < 80 ? T.flagRed : T.flagBlue, fx, y, "decor", { r: 0, dec: true }); }
+        this.spawnY += rand(120, 165); return;
+      }
+      if (!sl && !safe && this.row % 34 === 0) { this.liftRow(y); this.spawnY += 150; return; }
+      if (sl && !safe && this.row % 3 === 1) { this.gateAt(lane, y, half + 20, true); this.slalom.spawned++; this.spawnY += rand(130, 160); return; }
+      if (!sl && !safe && this.row % 11 === 5) this.gateAt(lane, y, half + 40);
       else if (!safe && this.row % 19 === 9) {
         this.addObj(T.ramp[0], lane - 32, y, "ramp", { r: 0, w: 128, h: 40 });
         this.addObj(T.ramp[1], lane + 32, y, "ramp-part", { r: 0, dec: true });
@@ -206,7 +229,7 @@
         this.addObj(T.boost[1], lane + 32, y, "boost-part", { r: 0, dec: true });
       }
       // obstacles, kept out of the lane
-      const n = safe ? irand(0, 1) : irand(1, 2 + Math.round(d * 2));
+      const n = safe || sl ? irand(0, 1) : irand(1, 2 + Math.round(d * 2));
       for (let i = 0; i < n; i++) {
         let x, tries = 0;
         // keep clear of this row's lane AND the previous one, so the diagonal between them stays open
@@ -232,10 +255,10 @@
       this.spawnY += rand(120, 165);
     }
 
-    gateAt(x, y, halfGap) {
+    gateAt(x, y, halfGap, sl) {
       const a = this.addObj(T.flagRed, x - halfGap, y, "flag", { r: 10, dy: 20 });
       const b = this.addObj(T.flagBlue, x + halfGap, y, "flag", { r: 10, dy: 20 });
-      this.gates.push({ a, b, y, done: false });
+      this.gates.push({ a, b, y, done: false, sl: !!sl });
     }
 
     liftRow(y) {
@@ -249,6 +272,7 @@
 
     // ---------------- Update ----------------
     steerInput() {
+      if (this.__steer) return this.__steer; // test autopilot hook
       let dir = 0;
       const k = this.keys;
       if (k && (k.LEFT.isDown || k.A.isDown)) dir -= 1;
@@ -311,7 +335,11 @@
       this.checkGates();
       this.updateTrail(dt, vy);
       this.updateSkierPose(dir);
-      this.updateYeti(dt, vy, vmax);
+      if (this.mode === "slalom") {
+        if (this.state === "play") this.slalom.t += dt;
+        if (this.finishY != null) this.finishY -= vy * dt;
+        if (!this.slalom.done && this.slalom.passed >= SLALOM_GATES && this.finishY != null && this.finishY < this.skierY) { this.slalom.done = true; this.finishSlalom(); }
+      } else this.updateYeti(dt, vy, vmax);
       this.updateHud();
     }
 
@@ -386,16 +414,19 @@
           Kit.sfx(this, "gate", { volume: 0.6, rate: 1 + Math.min(this.combo, 10) * 0.04 });
           this.addScore(100 * Math.min(this.combo, 10), this.combo > 1 ? `GATE x${Math.min(this.combo, 10)}` : "GATE!");
           [g.a, g.b].forEach((f) => this.tweens.add({ targets: f.spr, scaleY: S * 1.2, yoyo: true, duration: 120 }));
-        } else if (this.combo) {
-          this.combo = 0;
-          Kit.floatText(this, x, this.skierY - 60, "MISSED", "#e5534b", 26);
+        } else {
+          if (this.combo) this.combo = 0;
+          Kit.floatText(this, x, this.skierY - 60, g.sl ? `MISSED +${MISS_PENALTY}S` : "MISSED", "#e5534b", 26);
+          if (g.sl) { this.slalom.missed++; Kit.sfx(this, "crash", { volume: 0.35, rate: 1.6 }); }
         }
+        if (g.sl) this.slalom.passed++;
       }
       this.gates = this.gates.filter((g) => g.y > -100);
     }
 
     crash(o) {
-      this.lives--; this.stats.crashes++; this.combo = 0;
+      if (this.mode !== "slalom") this.lives--;
+      this.stats.crashes++; this.combo = 0;
       this.fallen = 1.1; this.heading = 0;
       this.stats.crashFreeTo = Math.max(this.stats.crashFreeTo, this.dist);
       Kit.sfx(this, "crash", { volume: 0.8 });
@@ -478,11 +509,40 @@
     }
 
     updateHud() {
+      if (this.mode === "slalom") {
+        const t = this.slalom.t + this.slalom.missed * MISS_PENALTY, str = t.toFixed(1);
+        if (str !== this.lastM) { this.lastM = str; this.distText.setText(str); }
+        const g = `GATE ${Math.min(SLALOM_GATES, this.slalom.passed + 1)}:${SLALOM_GATES}`;
+        if (g !== this.lastSc) { this.lastSc = g; this.scoreText.setText(g); }
+        this.comboText.setText(this.slalom.missed ? `Missed ${this.slalom.missed}  (+${this.slalom.missed * MISS_PENALTY} s)` : "");
+        return;
+      }
       const m = Math.floor(this.dist / PX_PER_M);
       if (m !== this.lastM) { this.lastM = m; this.distText.setText(m + "M"); }
       const sc = this.score + m;
       if (sc !== this.lastSc) { this.lastSc = sc; this.scoreText.setText(sc + " PTS"); }
       this.comboText.setText(this.combo > 1 ? `Gate streak x${this.combo}` : "");
+    }
+
+    finishSlalom() {
+      this.state = "over";
+      if (this.pauseBtn) this.pauseBtn.setVisible(false);
+      const raw = this.slalom.t, total = raw + this.slalom.missed * MISS_PENALTY;
+      const newBest = store.best("slalomBest", +total.toFixed(1), true);
+      Arcade.trophies.report("ski", { type: "slalom", time: total, missed: this.slalom.missed, crashes: this.stats.crashes });
+      this.tweens.add({ targets: this, v: 0, duration: 900 });
+      Kit.stopMusic();
+      Kit.sfx(this, newBest ? "record" : "gate", { volume: 0.8 });
+      this.time.delayedCall(700, () => Kit.results(this, {
+        title: "Finish!",
+        stars: total < 50 ? 3 : total < 62 ? 2 : 1,
+        badge: newBest ? "New slalom record!" : this.slalom.missed === 0 ? "Clean run!" : null,
+        lines: [["Time", `${raw.toFixed(1)} s`], ["Missed gates", `${this.slalom.missed}  (+${this.slalom.missed * MISS_PENALTY} s)`], ["Total", `${total.toFixed(1)} s`], ["Record", `${store.get("slalomBest", total).toFixed(1)} s`]],
+        buttons: [
+          { label: "Ski again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => { Kit.music(this, "music", 0.4); this.scene.restart({ skipTitle: true }); } },
+          { label: "Menu", color: "blue", icon: "menuGrid", onClick: () => { Kit.music(this, "music", 0.4); this.scene.restart({ skipTitle: false }); } },
+        ],
+      }));
     }
 
     // ---------------- End ----------------

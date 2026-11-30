@@ -70,7 +70,8 @@ window.ARCADE_HOWTO = {
     "Hold the left or right side to carve.",
     "Ski through gates to build your combo.",
     "Hit ramps to jump over trouble.",
-    "After 2,000 m the yeti gives chase. Don't stop!"] },
+    "After 2,000 m the yeti gives chase. Don't stop!",
+    "Slalom: 30 gates against the clock. Each missed gate adds 3 s."] },
   foam: { goal: "Score as many points as you can in 60 seconds.", steps: [
     "Tap targets to blast them.",
     "Don't hit the dummies.",

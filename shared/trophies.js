@@ -162,6 +162,9 @@
       ["spin", "Spin Doctor", "Land a spin off a ramp", "bronze", (e) => e.spins >= 1],
       ["clean", "Clean Run", "Ski 1,500 m without crashing", "silver", (e) => e.crashFree >= 1500],
       ["yeti", "Yeti Who?", "Stay ahead of the yeti for 1,000 m", "gold", (e) => e.yetiEscape >= 1000],
+      ["slalom", "Gatekeeper", "Finish a Slalom run", "bronze", (e) => e.type === "slalom"],
+      ["clean", "Clean Sweep", "Finish a Slalom without missing a gate", "silver", (e) => e.type === "slalom" && e.missed === 0],
+      ["fast", "Olympian", "Finish a Slalom in under 50 seconds", "gold", (e) => e.type === "slalom" && e.time < 50],
     ],
     foam: [
       ["s1", "Foam Rookie", "Score 3,000 in a round", "bronze", (e) => e.score >= 3000],
