@@ -175,6 +175,8 @@
       ["gold", "Gold Rush", "Hit 4 golden targets in a round", "silver", (e) => e.golds >= 4],
       ["chain", "Kaboom", "Take out 3 targets with one grenade", "bronze", (e) => e.chain >= 3],
       ["arsenal", "Full Arsenal", "Unlock every blaster", "gold", (e) => e.best >= 13000],
+      ["survive", "Survivor", "Last 60 seconds in Survival", "silver", (e) => e.type === "survival" && e.seconds >= 60],
+      ["endure", "Iron Nerves", "Score 6,000 in Survival", "gold", (e) => e.type === "survival" && e.score >= 6000],
     ],
     dominoes: [
       ["round", "Domino!", "Win a round", "bronze", (e) => e.type === "round" && e.won],

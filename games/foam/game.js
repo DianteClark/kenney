@@ -223,12 +223,12 @@ const recoil = { t: 0 };
 const aimDir = new THREE.Vector3(0, 0, -1);
 
 // ---------------------------------------------------------------- game state
-const G = { state: "title", score: 0, time: ROUND, combo: 0, bestCombo: 0, shots: 0, hits: 0, golds: 0, bombChain: 0, ammo: 0, reloading: 0, cooldown: 0, spawnT: 0, elapsed: 0, blaster: 0 };
+const G = { mode: "timed", lives: 3, state: "title", score: 0, time: ROUND, combo: 0, bestCombo: 0, shots: 0, hits: 0, golds: 0, bombChain: 0, ammo: 0, reloading: 0, cooldown: 0, spawnT: 0, elapsed: 0, blaster: 0 };
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 
 function spawnLoop(dt) {
   G.spawnT -= dt;
-  const d = Math.min(1, G.elapsed / ROUND);            // difficulty ramps over the round
+  const d = G.mode === "survival" ? Math.min(1.35, G.elapsed / 90) : Math.min(1, G.elapsed / ROUND); // difficulty ramps over the round
   const live = targets.filter((t) => t.alive && t.state !== "falling").length;
   if (G.spawnT > 0 || live >= 4 + Math.round(d * 3)) return;
   G.spawnT = THREE.MathUtils.lerp(0.85, 0.38, d) * (0.7 + Math.random() * 0.6);
@@ -253,7 +253,7 @@ function updateTargets(dt) {
     t.t += dt;
     if (t.popup) {
       if (t.state === "rising") { t.pivot.rotation.x = Math.min(0, -Math.PI / 2 + (t.t / 0.22) * (Math.PI / 2)); if (t.t >= 0.22) { t.state = "up"; t.t = 0; } }
-      else if (t.state === "up" && t.t > t.life) { t.state = "falling"; t.t = 0; if (t.kind !== "dummy" && t.kind !== "bomb") breakCombo(false); }
+      else if (t.state === "up" && t.t > t.life) { t.state = "falling"; t.t = 0; if (t.kind !== "dummy" && t.kind !== "bomb") { breakCombo(false); if (G.mode === "survival") loseLife(t.g.position.clone().setY(t.h || 1), "Missed!"); } }
       else if (t.state === "falling") { t.pivot.rotation.x = -Math.min(1, t.t / 0.25) * (Math.PI / 2); if (t.t > 0.3) removeTarget(t); }
     } else {
       t.g.position.x += t.vx * dt;
@@ -273,11 +273,11 @@ function scoreTarget(t, at, how) {
   if (!t.alive || t.state === "falling" || G.state !== "play") return 0; // darts landing after the buzzer don't count
   const B = BLASTERS[G.blaster];
   if (t.kind === "dummy") {
-    G.score = Math.max(0, G.score - 300); G.time = Math.max(0, G.time - 2);
     breakCombo(true);
     DK.sfx("penalty", { volume: 0.8 });
     A.vibrate([40, 30, 40]);
-    popText(at, "-300  -2s", "#ff6b6b");
+    if (G.mode === "survival") loseLife(at, "Dummy!");
+    else { G.score = Math.max(0, G.score - 300); G.time = Math.max(0, G.time - 2); popText(at, "-300  -2s", "#ff6b6b"); }
     t.state = "falling"; t.t = 0;
     flash("#ff6b6b");
     return 0;
@@ -288,13 +288,24 @@ function scoreTarget(t, at, how) {
   if (B.pierce && (t.kind === "small" || t.kind === "gold")) pts *= 2;
   pts = Math.round(pts * mult());
   G.score += pts;
-  if (t.kind === "gold") { G.time += 3; G.golds++; DK.sfx("bonus", { volume: 0.8 }); popText(at, `+${pts}  +3s`, "#ffd34a"); }
+  if (t.kind === "gold" && G.mode === "survival") { G.golds++; DK.sfx("bonus", { volume: 0.8 }); if (G.lives < 3) { G.lives++; popText(at, `+${pts}  +1 life`, "#ffd34a"); } else popText(at, "+" + pts, "#ffd34a"); }
+  else if (t.kind === "gold") { G.time += 3; G.golds++; DK.sfx("bonus", { volume: 0.8 }); popText(at, `+${pts}  +3s`, "#ffd34a"); }
   else popText(at, "+" + pts, how === "chain" ? "#ffcf4a" : "#ffffff");
   DK.sfx("break", { volume: 0.7, rate: 0.9 + Math.random() * 0.25 });
   shatter(t, at);
   removeTarget(t);
   if (t.kind === "bomb") explode(at);
   return pts;
+}
+
+function loseLife(at, why) {
+  if (G.state !== "play") return;
+  G.lives--;
+  popText(at, why, "#ff6b6b");
+  flash("#ff6b6b");
+  A.vibrate([30, 30, 50]);
+  refreshHud();
+  if (G.lives <= 0) endRound();
 }
 
 function explode(at) {
@@ -442,7 +453,8 @@ crosshair.style.cssText = "position:fixed;width:44px;height:44px;margin:-22px 0 
 crosshair.innerHTML = '<i style="position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff7b5c"></i>';
 function refreshHud() {
   const B = BLASTERS[G.blaster];
-  chipTime.innerHTML = `TIME <b style="color:${G.time <= 10 ? "#ff8a80" : "inherit"}">${Math.ceil(G.time)}</b>`;
+  if (G.mode === "survival") chipTime.innerHTML = `LIVES <b style="color:${G.lives <= 1 ? "#ff8a80" : "inherit"}">${"♥".repeat(Math.max(0, G.lives))}${"♡".repeat(Math.max(0, 3 - G.lives))}</b>`;
+  else chipTime.innerHTML = `TIME <b style="color:${G.time <= 10 ? "#ff8a80" : "inherit"}">${Math.ceil(G.time)}</b>`;
   chipScore.innerHTML = `SCORE <b>${G.score.toLocaleString()}</b>`;
   chipCombo.innerHTML = G.combo >= 2 ? `COMBO <b>${G.combo}</b> ×${mult().toFixed(1)}` : `ACCURACY <b>${G.shots ? Math.round((G.hits / G.shots) * 100) : 100}%</b>`;
   if (darts.childElementCount !== B.mag) {
@@ -465,9 +477,20 @@ function showTitle() {
   const prev = DK.button("", { square: true, small: true, icon: "left", sfx: "ui-select", onClick: () => pick(-1) });
   const next = DK.button("", { square: true, small: true, icon: "right", sfx: "ui-select", onClick: () => pick(1) });
   row.append(prev, name, next);
+  const modes = DK.el("div"); modes.style.cssText = "display:flex;gap:8px";
+  G.mode = store.get("mode", "timed");
+  [["timed", "60 seconds"], ["survival", "Survival"]].forEach(([m, label]) => {
+    const b = DK.button(label, { small: true, color: G.mode === m ? "yellow" : "grey", sfx: "ui-select", onClick: () => {
+      G.mode = m; store.set("mode", m);
+      [...modes.children].forEach((c, k) => { c.className = "dk-btn small " + (["timed", "survival"][k] === m ? "yellow" : "grey"); });
+      howto.textContent = modeHow();
+    } });
+    modes.appendChild(b);
+  });
+  const modeHow = () => G.mode === "survival" ? `3 lives. Missed targets and dummies cost a life. Best: ${store.get("bestSurvival", 0).toLocaleString()}` : "Tap targets to blast them · don't hit the dummies";
   const go = DK.button("Start", { color: "green", icon: "right", sfx: "ui-confirm", onClick: () => startRound() });
-  const howto = DK.el("p"); howto.style.fontSize = "15px"; howto.textContent = "Tap targets to blast them · don't hit the dummies";
-  titleEl.append(row, go, howto);
+  const howto = DK.el("p"); howto.style.fontSize = "15px"; howto.textContent = modeHow();
+  titleEl.append(modes, row, go, howto);
   const cl = DK.el("div", "dk-corner l"); cl.appendChild(DK.button("", { square: true, icon: "home", sfx: "ui-back", onClick: () => A.home() }));
   const cr = DK.el("div", "dk-corner r"); cr.append(DK.toggle("sound"), DK.toggle("music"));
   titleEl.append(cl, cr);
@@ -495,18 +518,20 @@ function startRound() {
   if (titleEl) { titleEl.remove(); titleEl = null; }
   clearRange();
   const B = BLASTERS[G.blaster];
-  Object.assign(G, { state: "play", score: 0, time: ROUND, combo: 0, bestCombo: 0, shots: 0, hits: 0, golds: 0, bombChain: 0, ammo: B.mag, reloading: 0, cooldown: 0, spawnT: 0.6, elapsed: 0, lastTick: 11 });
+  Object.assign(G, { lives: 3, state: "play", score: 0, time: G.mode === "survival" ? 1e9 : ROUND, combo: 0, bestCombo: 0, shots: 0, hits: 0, golds: 0, bombChain: 0, ammo: B.mag, reloading: 0, cooldown: 0, spawnT: 0.6, elapsed: 0, lastTick: 11 });
   equip(G.blaster);
   DK.layer.append(hud, ammoBox, crosshair);
   refreshHud();
-  DK.toast("GO!", B.name, 900);
+  DK.toast("GO!", G.mode === "survival" ? "Survival · " + B.name : B.name, 900);
   DK.music("music", 0.35);
 }
 
 function endRound() {
+  if (G.state !== "play") return;
   G.state = "over";
   held.clear();
   DK.sfx("timeup", { volume: 0.8 });
+  if (G.mode === "survival") return endSurvival();
   const best0 = store.get("best", 0);
   const newBest = G.score > 0 && store.best("best", G.score);
   const unlocked = BLASTERS.filter((b) => b.need > best0 && G.score >= b.need).map((b) => b.name);
@@ -519,6 +544,23 @@ function endRound() {
       title: "Time!",
       badge: unlocked.length ? `Unlocked: ${unlocked.join(", ")}!` : newBest ? "New high score!" : null,
       lines: [["Score", G.score.toLocaleString()], ["Targets hit", String(G.hits)], ["Accuracy", acc + "%"], ["Best combo", String(G.bestCombo)], ["Best", store.get("best", 0).toLocaleString()]],
+      buttons: [
+        { label: "Again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => startRound() },
+        { label: "Blasters", color: "blue", icon: "menuGrid", onClick: () => { leaveRound(); showTitle(); } },
+      ],
+    });
+  }, 700);
+}
+function endSurvival() {
+  const newBest = G.score > 0 && store.best("bestSurvival", G.score);
+  const acc = G.shots ? Math.round((G.hits / G.shots) * 100) : 0;
+  A.trophies.report("foam", { type: "survival", score: G.score, seconds: Math.floor(G.elapsed), combo: G.bestCombo });
+  setTimeout(() => {
+    if (newBest) DK.sfx("record", { volume: 0.8 });
+    DK.results({
+      title: "Out of lives!",
+      badge: newBest ? "New survival record!" : null,
+      lines: [["Score", G.score.toLocaleString()], ["Survived", `${Math.floor(G.elapsed / 60)}:${String(Math.floor(G.elapsed) % 60).padStart(2, "0")}`], ["Accuracy", acc + "%"], ["Best combo", String(G.bestCombo)], ["Record", store.get("bestSurvival", 0).toLocaleString()]],
       buttons: [
         { label: "Again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => startRound() },
         { label: "Blasters", color: "blue", icon: "menuGrid", onClick: () => { leaveRound(); showTitle(); } },
@@ -543,7 +585,7 @@ function loop(now) {
       if (BLASTERS[G.blaster].auto) for (const h of held.values()) fire(h.x, h.y);
       spawnLoop(dt);
       updateTargets(dt);
-      if (Math.ceil(G.time) < G.lastTick && G.time <= 10 && G.time > 0) { G.lastTick = Math.ceil(G.time); DK.sfx("tick", { volume: 0.5 }); }
+      if (G.mode !== "survival" && Math.ceil(G.time) < G.lastTick && G.time <= 10 && G.time > 0) { G.lastTick = Math.ceil(G.time); DK.sfx("tick", { volume: 0.5 }); }
       if (Math.floor(now / 250) !== loop.lastHud) { loop.lastHud = Math.floor(now / 250); refreshHud(); }
       if (G.time <= 0) { G.time = 0; refreshHud(); endRound(); }
     } else if (G.state === "title") {
