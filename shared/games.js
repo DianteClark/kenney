@@ -60,4 +60,7 @@ window.ARCADE_GAMES = [
   { id: "islands", title: "Kenney Islands", tagline: "Idle island builder. Clear the land, build and upgrade, and earn coins even while you're away.",
     orientation: "portrait", genre: "Idle", color: "#3fa3dc", best: { key: "bestIncome", label: "Income/s" },
     packs: ["Hexagon Kit", "RPG Audio", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "pets", title: "Cube Pets Brawl", tagline: "Autobattler: shop for pets, merge copies to level them up, and watch your team fight.",
+    orientation: "landscape", genre: "Strategy", color: "#8fd16f", best: { key: "best", label: "Best wins" },
+    packs: ["Cube Pets", "Digital Audio", "Impact Sounds", "RPG Audio", "Music Jingles", "Music Loops"] },
 ];

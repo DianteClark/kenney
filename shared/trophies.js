@@ -220,6 +220,15 @@
       ["million", "Millionaire", "Earn 1,000,000 coins on one island", "silver", (e) => e.type === "earned" && e.earned >= 1e6],
       ["castle", "Island Complete", "Build the Castle on Meadow Isle", "gold", (e) => e.type === "complete"],
     ],
+    pets: [
+      ["first", "First Win", "Win a battle", "bronze", (e) => e.type === "battle" && e.result === "win"],
+      ["full", "Full Squad", "Field a team of 5 pets", "bronze", (e) => e.type === "team" && e.size >= 5],
+      ["lvl2", "Growing Pains", "Level a pet up to level 2", "bronze", (e) => e.type === "level" && e.lvl >= 2],
+      ["lvl3", "Max Level", "Level a pet up to level 3", "silver", (e) => e.type === "level" && e.lvl >= 3],
+      ["five", "On a Roll", "Reach 5 wins in one run", "silver", (e) => e.type === "battle" && e.wins >= 5],
+      ["champ", "Champions", "Win 10 battles in one run", "gold", (e) => e.type === "run" && e.champion],
+      ["flawless", "Flawless Run", "Become champion without losing a life", "gold", (e) => e.type === "run" && e.flawless],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],
