@@ -22,6 +22,9 @@
       ["fifty", "Sky Legend", "Score 50 in one flight", "gold", (e) => e.score >= 50],
       ["stars", "Star Catcher", "Grab 10 stars in one flight", "silver", (e) => e.stars >= 10],
       ["regular", "Hangar Regular", "Take off 25 times", "bronze", (e, s) => s.get("plays", 0) >= 25],
+      ["bubble", "Saved by the Bubble", "Let a shield take a crash for you", "bronze", (e) => e.saves >= 1],
+      ["magnet", "Magnetic Personality", "Pull in 8 stars with magnets in one flight", "silver", (e) => e.magnet >= 8],
+      ["double", "Close Calls", "Get saved by 3 shields in one flight", "gold", (e) => e.saves >= 3],
     ],
     "space-shooter": [
       ["first", "First Contact", "Score your first points", "bronze", (e) => e.score > 0],

@@ -3,8 +3,9 @@ window.ARCADE_HOWTO = {
   "tappy-plane": { goal: "Fly as far as you can.", steps: [
     "Tap anywhere to flap. Let go to glide down.",
     "Fly through the gaps. Rocks and the ground end your flight.",
-    "Grab stars for bonus points. Shields save you from one crash.",
-    "Spend stars in the hangar to unlock new planes."] },
+    "Grab stars for bonus points.",
+    "Bubbles shield you from one crash. Magnets pull stars in.",
+    "Score high to unlock new planes."] },
   "space-shooter": { goal: "Survive the waves and beat the mothership.", steps: [
     "Drag anywhere to fly. Your lasers fire on their own.",
     "Catch power-ups for extra guns, shields and bombs.",

@@ -80,6 +80,8 @@
       this.speed = 0;
       this.score = 0; this.starsGot = 0;
       this.biome = 0; this.obstacles = []; this.stars = [];
+      this.powerups = []; this.shield = false; this.invuln = 0; this.magnetT = 0; this.saves = 0; this.magnetStars = 0; this.bubble = null;
+      this.makePowerTextures();
       this.nextSpawn = 0; this.puffTimer = 0;
       this._leaving = false;
       this.landed = false; this.pauseBtn = null; this.titleUI = null; this.readyUI = null; this.cornerUI = null;
@@ -283,7 +285,71 @@
         st.t = rand(0, 6);
         this.starLayer.add(st);
         this.stars.push(st);
+      } else if (this.score >= 4 && Math.random() < 0.22 && !this.powerups.length) {
+        this.addPowerup(x + this.spacing() / 2 + 81, rand(160, GROUND_LINE - 160));
       }
+    }
+
+    // ---------------- Power-ups ----------------
+    makePowerTextures() {
+      if (this.textures.exists("pu-shield")) return;
+      const g = this.make.graphics({ add: false });
+      // shield bubble pickup
+      g.fillStyle(0x5ec7ff, 0.35).fillCircle(40, 40, 36);
+      g.lineStyle(5, 0xffffff, 0.95).strokeCircle(40, 40, 34);
+      g.fillStyle(0x2a7fd4, 1).beginPath();
+      g.moveTo(40, 18); g.lineTo(58, 25); g.lineTo(56, 44); g.lineTo(40, 60); g.lineTo(24, 44); g.lineTo(22, 25); g.closePath(); g.fillPath();
+      g.fillStyle(0xffffff, 0.85).fillRect(37, 26, 6, 24);
+      g.generateTexture("pu-shield", 80, 80); g.clear();
+      // magnet pickup
+      g.fillStyle(0xffcf4a, 0.35).fillCircle(40, 40, 36);
+      g.lineStyle(5, 0xffffff, 0.95).strokeCircle(40, 40, 34);
+      g.lineStyle(13, 0xe8403f, 1).beginPath(); g.arc(40, 38, 13, 0, Math.PI, false); g.strokePath();
+      g.fillStyle(0xe8403f, 1).fillRect(20.5, 22, 13, 16).fillRect(46.5, 22, 13, 16);
+      g.fillStyle(0xf2f2f2, 1).fillRect(20.5, 18, 13, 8).fillRect(46.5, 18, 13, 8);
+      g.generateTexture("pu-magnet", 80, 80); g.clear();
+      // bubble around the plane
+      g.fillStyle(0x8fd8ff, 0.22).fillCircle(64, 64, 60);
+      g.lineStyle(4, 0xffffff, 0.8).strokeCircle(64, 64, 58);
+      g.fillStyle(0xffffff, 0.7).fillEllipse(44, 34, 26, 12);
+      g.generateTexture("pu-bubble", 128, 128);
+      g.destroy();
+    }
+
+    addPowerup(x, y, force) {
+      const kind = force || (this.shield ? "magnet" : Math.random() < 0.55 ? "shield" : "magnet");
+      const p = this.add.image(x, y, "pu-" + kind).setScale(0.9);
+      p.kind = kind; p.baseY = y; p.t = 0;
+      this.starLayer.add(p);
+      this.powerups.push(p);
+    }
+
+    takePowerup(p) {
+      Kit.sfx(this, "woosh", { volume: 0.7, rate: 1.3 });
+      Arcade.vibrate(20);
+      if (p.kind === "shield") {
+        this.shield = true;
+        if (!this.bubble) this.bubble = this.add.image(this.plane.x, this.plane.y, "pu-bubble").setDepth(7);
+        this.bubble.setVisible(true).setAlpha(1);
+        this.tweens.add({ targets: this.bubble, scale: { from: 0.4, to: 1 }, duration: 260, ease: "Back.Out" });
+        Kit.floatText(this, p.x, p.y - 40, "Shield!", "#8fd8ff", 32);
+      } else {
+        this.magnetT = 9;
+        Kit.floatText(this, p.x, p.y - 40, "Star magnet!", "#ffcf4a", 32);
+      }
+      this.tweens.add({ targets: p, scale: 1.8, alpha: 0, duration: 200, onComplete: () => p.destroy() });
+    }
+
+    popShield() {
+      this.shield = false;
+      this.invuln = 1.1;
+      this.saves++;
+      Arcade.trophies.report("tappy-plane", { type: "save", saves: this.saves });
+      Kit.sfx(this, "thud", { volume: 0.7 });
+      Arcade.vibrate([20, 20, 20]);
+      this.cameras.main.shake(140, 0.006);
+      const b = this.bubble;
+      if (b) this.tweens.add({ targets: b, scale: 1.7, alpha: 0, duration: 260, onComplete: () => b.setVisible(false).setScale(1) });
     }
 
     spacing() { return lerp(520, 400, Math.min(1, this.score / 60)); }
@@ -374,7 +440,9 @@
           o.passed = true;
           if (o.primary) this.addPoints(1);
         }
-        if (Math.abs(o.spr.x + 81 - px) < 140 && circleHitsPoly(px, py, PLANE_R, this.rockPoly(o.spr))) return this.crash();
+        if (this.invuln <= 0 && Math.abs(o.spr.x + 81 - px) < 140 && circleHitsPoly(px, py, PLANE_R, this.rockPoly(o.spr))) {
+          if (this.shield) this.popShield(); else return this.crash();
+        }
         if (o.spr.x < -200) { o.spr.destroy(); this.obstacles.splice(i, 1); }
       }
       // stars
@@ -383,13 +451,33 @@
         s.x -= dx; s.t += dt * 3;
         s.y = s.baseY + Math.sin(s.t) * 10;
         s.angle = Math.sin(s.t * 0.7) * 12;
+        if (this.magnetT > 0 && s.x < W - 40) {
+          const d = Phaser.Math.Distance.Between(px, py, s.x, s.y);
+          if (d < 420) { const k = Math.min(1, dt * 7); s.x += (px - s.x) * k; s.baseY += (py - s.baseY) * k; s.y = s.baseY; s.magneted = true; }
+        }
         if (Phaser.Math.Distance.Between(px, py, s.x, s.y) < PLANE_R + 26) {
+          if (s.magneted) this.magnetStars++;
           this.collectStar(s); this.stars.splice(i, 1); continue;
         }
         if (s.x < -60) { s.destroy(); this.stars.splice(i, 1); }
       }
+      // power-ups
+      for (let i = this.powerups.length - 1; i >= 0; i--) {
+        const p = this.powerups[i];
+        p.x -= dx; p.t += dt * 3; p.y = p.baseY + Math.sin(p.t) * 12; p.setScale(0.9 + Math.sin(p.t * 2) * 0.05);
+        if (Phaser.Math.Distance.Between(px, py, p.x, p.y) < PLANE_R + 34) { this.takePowerup(p); this.powerups.splice(i, 1); continue; }
+        if (p.x < -60) { p.destroy(); this.powerups.splice(i, 1); }
+      }
+      if (this.invuln > 0) { this.invuln -= dt; this.plane.setAlpha(this.invuln > 0 && Math.floor(this.invuln * 12) % 2 ? 0.4 : 1); }
+      if (this.magnetT > 0) this.magnetT -= dt;
+      if (this.bubble && this.bubble.visible && this.shield) this.bubble.setPosition(px, py);
       // ground
-      if (py + PLANE_R * 0.8 > GROUND_LINE) return this.crash();
+      if (py + PLANE_R * 0.8 > GROUND_LINE) {
+        if (this.shield || this.invuln > 0) {
+          if (this.shield) this.popShield();
+          this.plane.y = GROUND_LINE - PLANE_R; this.vy = FLAP * 1.1;
+        } else return this.crash();
+      }
       // gentle speed ramp
       this.speed = Math.min(300 + this.score * 4, 470);
     }
@@ -435,6 +523,7 @@
       if (this.state !== "play") return;
       this.state = "dead";
       this.plane.anims.stop();
+      if (this.bubble) this.bubble.setVisible(false);
       Kit.sfx(this, "crash", { volume: 0.8 });
       Arcade.vibrate([40, 30, 60]);
       this.cameras.main.shake(260, 0.012);
@@ -465,7 +554,7 @@
       if (newBest) this.best = this.score;
       const unlocked = this.unlockedCount() > prevUnlocked;
       store.set("plays", store.get("plays", 0) + 1);
-      Arcade.trophies.report("tappy-plane", { type: "over", score: this.score, stars: this.starsGot });
+      Arcade.trophies.report("tappy-plane", { type: "over", score: this.score, stars: this.starsGot, magnet: this.magnetStars, saves: this.saves });
       const medal = MEDALS.find((m) => this.score >= m.at);
       Kit.sfx(this, newBest && this.score > 0 ? "record" : "gameover", { volume: 0.7 });
       Kit.results(this, {
