@@ -8,9 +8,9 @@ window.ARCADE_HOWTO = {
     "Score high to unlock new planes."] },
   "space-shooter": { goal: "Survive the waves and beat the mothership.", steps: [
     "Drag anywhere to fly. Your lasers fire on their own.",
-    "Catch power-ups for extra guns, shields and bombs.",
-    "Every few waves a boss arrives. Keep moving!",
-    "Clear the campaign to unlock Endless mode."] },
+    "Catch power-ups for extra guns, shields and lives.",
+    "Kills charge the Nova Bomb. Tap it to clear the screen.",
+    "Every fifth wave a boss arrives. Each one fights differently."] },
   sokoban: { goal: "Push every crate onto a target.", steps: [
     "Swipe or use the arrows to walk.",
     "You can push crates, but never pull them.",

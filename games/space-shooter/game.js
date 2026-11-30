@@ -21,6 +21,11 @@
     elite: { frame: "spaceShips_004.png", atlas: "ssx", hp: 14, pts: 700, r: 48, scale: 0.85 },
     boss: { frame: "spaceShips_007.png", atlas: "ssx", hp: 160, pts: 5000, r: 92, scale: 1.5 },
   };
+  const BOSSES = [
+    { name: "MOTHERSHIP", frame: "spaceShips_007.png", scale: 1.5 },
+    { name: "DREADNOUGHT", frame: "spaceShips_005.png", scale: 1.9, tint: 0xffc2b8 },
+    { name: "OVERLORD", frame: "spaceShips_007.png", scale: 1.7, tint: 0xa8d4ff },
+  ];
   const METEOR = {
     big: { frames: ["meteorBrown_big1", "meteorBrown_big2", "meteorGrey_big1", "meteorGrey_big3"], hp: 5, pts: 50, r: 44 },
     med: { frames: ["meteorBrown_med1", "meteorGrey_med1", "meteorGrey_med2"], hp: 2, pts: 30, r: 22 },
@@ -212,6 +217,8 @@
       this.fireT = 0.4; this.invuln = 1.5; this.alive = true;
       this.spawnQueue = []; this.waveT = 0; this.waveActive = false; this.bossAlive = false; this.bgIndex = 0;
       this.buildHud();
+      this.bombCharge = 0; this.bombs = 0;
+      this.buildBomb();
       this.updateShield();
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ skipTitle: true }) });
       this.time.delayedCall(700, () => this.nextWave());
@@ -225,6 +232,61 @@
       this.livesBox = this.add.container(30, 124);
       hud.add([this.scoreText, this.bestText, this.comboText, this.livesBox]);
       this.refreshLives();
+    }
+
+    // ---------------- Nova Bomb ----------------
+    buildBomb() {
+      const R = 46;
+      const c = this.bombBtn = this.add.container(0, 0).setDepth(42);
+      const bg = this.add.circle(0, 0, R + 6, 0x0b0d1c, 0.65).setStrokeStyle(3, 0xffffff, 0.25);
+      const ring = this.add.graphics();
+      const ic = this.add.image(0, 0, "ss", F("powerupRed_star")).setScale(1.25);
+      const lbl = Kit.text(this, 0, R + 24, "NOVA", 18, "#ffcf4a").setAlpha(0.8);
+      c.add([bg, ring, ic, lbl]);
+      c.ring = ring; c.ic = ic; c.R = R;
+      Kit.anchor(this, c, 1, -84, 1, -110);
+      bg.setInteractive(new Phaser.Geom.Circle(R + 6, R + 6, R + 30), Phaser.Geom.Circle.Contains);
+      bg.on("pointerdown", () => this.novaBomb());
+      this.paintBomb();
+    }
+
+    paintBomb() {
+      const c = this.bombBtn; if (!c) return;
+      const full = this.bombCharge >= 1;
+      c.ring.clear();
+      c.ring.lineStyle(7, 0xffffff, 0.15).strokeCircle(0, 0, c.R);
+      c.ring.lineStyle(7, full ? 0xffcf4a : 0xe5534b, 1).beginPath();
+      c.ring.arc(0, 0, c.R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, this.bombCharge), false); c.ring.strokePath();
+      c.ic.setAlpha(full ? 1 : 0.35);
+      if (full && !c.pulse) c.pulse = this.tweens.add({ targets: c.ic, scale: { from: 1.25, to: 1.5 }, yoyo: true, repeat: -1, duration: 420 });
+      if (!full && c.pulse) { c.pulse.stop(); c.pulse = null; c.ic.setScale(1.25); }
+    }
+
+    chargeBomb(n) {
+      if (this.bombCharge >= 1) return;
+      this.bombCharge = Math.min(1, this.bombCharge + n);
+      if (this.bombCharge >= 1) { Kit.sfx(this, "powerup", { volume: 0.6, rate: 1.3 }); Kit.floatText(this, this.bombBtn.x, this.bombBtn.y - 80, "NOVA READY", "#ffcf4a", 26); }
+      this.paintBomb();
+    }
+
+    novaBomb() {
+      if (this.state !== "play" || !this.alive || this.bombCharge < 1) return;
+      this.bombCharge = 0; this.bombs++;
+      this.paintBomb();
+      Kit.sfx(this, "bigboom", { volume: 0.9 });
+      Arcade.vibrate([30, 30, 80]);
+      this.cameras.main.flash(320, 255, 230, 180);
+      this.cameras.main.shake(380, 0.012);
+      const ring = this.add.circle(this.player.x, this.player.y, 30, 0xffe9a8, 0.5).setDepth(39).setStrokeStyle(10, 0xffffff, 0.9);
+      this.tweens.add({ targets: ring, scale: Math.max(W, H) / 20, alpha: 0, duration: 650, ease: "Cubic.Out", onComplete: () => ring.destroy() });
+      this.eBullets.forEach((b) => this.free(b.spr)); this.eBullets = [];
+      const k0 = this.kills;
+      this.enemies.slice().forEach((e) => {
+        if (!this.enemies.includes(e) || e.spr.y < -40) return;
+        if (e.type === "boss") { if (e.state !== "enter") this.damageEnemy(e, Math.ceil(e.maxHp * 0.15), -1); }
+        else this.damageEnemy(e, 999, -1);
+      });
+      Arcade.trophies.report("space-shooter", { type: "bomb", hits: this.kills - k0 });
     }
 
     refreshLives() {
@@ -273,7 +335,7 @@
       if (boss) {
         Kit.sfx(this, "warning", { volume: 0.8 });
         Kit.music(this, "boss", 0.45);
-        this.banner("WARNING", "Mothership approaching", "#e5534b");
+        this.banner("WARNING", "Boss approaching", "#e5534b");
         this.spawnQueue.push({ t: 2.2, fn: () => this.spawnBoss() });
       } else {
         Kit.sfx(this, "wave", { volume: 0.6 });
@@ -339,6 +401,10 @@
     spawnBoss() {
       const b = this.addEnemy("boss", W / 2, -180);
       const tier = Math.floor(this.wave / 5);
+      const hull = BOSSES[(tier - 1) % BOSSES.length];
+      b.spr.setTexture("ssx", hull.frame).setScale(hull.scale);
+      if (hull.tint) b.spr.setTint(hull.tint);
+      b.tintBase = hull.tint || null; b.patterns = tier >= 2 ? 4 : 3;
       b.hp = b.maxHp = 160 + (tier - 1) * 90;
       b.targetY = 230; b.pattern = 0; b.fireT = 1.5;
       this.bossAlive = true;
@@ -349,7 +415,7 @@
       bar.add(this.add.rectangle(0, 0, bw + 8, 22, 0x0b0d1c, 0.8).setStrokeStyle(3, 0xffffff, 0.6));
       bar.fill = this.add.rectangle(-bw / 2, 0, bw, 14, 0xe5534b).setOrigin(0, 0.5);
       bar.bw = bw;
-      bar.add([bar.fill, Kit.text(this, 0, -30, "MOTHERSHIP", 20, "#ffffff")]);
+      bar.add([bar.fill, Kit.text(this, 0, -30, hull.name, 20, "#ffffff")]);
       bar.setAlpha(0);
       this.tweens.add({ targets: bar, alpha: 1, duration: 400 });
       this.boss = b;
@@ -535,7 +601,7 @@
       const rage = e.hp < e.maxHp * 0.4 ? 1.45 : 1;
       e.fireT -= dt * rage;
       if (e.fireT > 0) return;
-      e.pattern = (e.pattern + 1) % 3;
+      e.pattern = (e.pattern + 1) % (e.patterns || 3);
       Kit.sfx(this, "eshoot", { volume: 0.4, rate: 0.8 });
       if (e.pattern === 0) { // ring
         const n = 14, off = rand(0, 1);
@@ -544,6 +610,14 @@
       } else if (e.pattern === 1) { // aimed stream
         for (let k = 0; k < 6; k++) this.time.delayedCall(k * 110, () => { if (this.enemies.includes(e) && this.state === "play") this.enemyShot(s.x + (k % 2 ? 50 : -50), s.y + 60, this.aimAt(e), speed + 80); });
         e.fireT = 1.8;
+      } else if (e.pattern === 3) { // twin spiral
+        for (let k = 0; k < 16; k++) this.time.delayedCall(k * 70, () => {
+          if (!this.enemies.includes(e) || this.state !== "play") return;
+          const a = e.t * 2.4 + k * 0.42;
+          this.enemyShot(s.x, s.y + 30, a, speed * 0.75, "laserRed08");
+          this.enemyShot(s.x, s.y + 30, a + Math.PI, speed * 0.75, "laserRed08");
+        });
+        e.fireT = 2.2;
       } else { // fan
         const base = Math.PI / 2;
         for (let k = -4; k <= 4; k++) this.enemyShot(s.x, s.y + 60, base + k * 0.16, speed);
@@ -597,7 +671,7 @@
       e.hp -= dmg;
       if (e.hp > 0) {
         e.spr.setTintFill(0xffffff);
-        this.time.delayedCall(50, () => { if (e.spr.active) e.spr.clearTint(); });
+        this.time.delayedCall(50, () => { if (e.spr.active) { e.spr.clearTint(); if (e.tintBase) e.spr.setTint(e.tintBase); } });
         if (e.type === "boss") {
           this.bossBar.fill.width = this.bossBar.bw * Math.max(0, e.hp / e.maxHp);
           if (Math.random() < 0.15) Kit.sfx(this, "clink", { volume: 0.3 });
@@ -606,6 +680,7 @@
       }
       const s = e.spr;
       this.kills++;
+      if (e.type !== "boss") this.chargeBomb(e.type === "meteor" ? 0.02 : e.type === "elite" || e.type === "gunner" ? 0.08 : 0.04);
       this.bumpCombo();
       this.addScore(e.pts, s.x, s.y - 30);
       if (e.type === "meteor") {
