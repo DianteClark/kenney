@@ -22,6 +22,9 @@ GAMES = {
     "dominoes": "Kit.go(Kit.game.scene.getScene('Menu'),'Table',{opp:1,level:'normal',theme:'light'})",
     "words": "Kit.go(Kit.game.scene.getScene('Title'),'Play',{index:0})",
     "marble": "window.__marble.startLevel(0)",
+    "fish": "Kit.game.scene.getScene('Sea').startRun()",
+    "islands": "1",
+    "pets": "__pets.newRun(); __pets.enterShop()",
 }
 IGNORE = ("GL Driver", "GPU stall", "PCFSoftShadowMap")
 

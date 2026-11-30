@@ -22,6 +22,9 @@ GAMES = {  # id: (orientation, start-js)
     "dominoes": ("landscape", "Kit.go(Kit.game.scene.getScene('Menu'),'Table',{opp:1,level:'normal',theme:'light'})"),
     "words": ("portrait", "Kit.go(Kit.game.scene.getScene('Title'),'Play',{index:0})"),
     "marble": ("portrait", "window.__marble.startLevel(0)"),
+    "fish": ("landscape", "Kit.game.scene.getScene('Sea').startRun()"),
+    "islands": ("portrait", "1"),
+    "pets": ("landscape", "__pets.newRun(); __pets.enterShop()"),
 }
 P, L = (390, 844), (844, 390)
 only = sys.argv[1:] or list(GAMES)
