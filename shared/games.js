@@ -81,4 +81,10 @@ window.ARCADE_GAMES = [
   { id: "memory", title: "Pair Up", tagline: "Memory matching with 30 animal faces across six zoos, from 6 pairs to 18.",
     orientation: "portrait", genre: "Puzzle", color: "#f7c26b", best: { key: "cleared", label: "Zoos" },
     packs: ["Animal Pack Remastered", "Interface Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "hoops", title: "Hoop Shot", tagline: "Flick basketballs into the hoop before the buzzer. Swishes add time and streaks set you on fire.",
+    orientation: "portrait", genre: "Sports", color: "#3b4a8a", best: { key: "best", label: "Best" },
+    packs: ["Sports Pack", "Impact Sounds", "Foley Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "lander", title: "Moon Lander", tagline: "Rotate, burn and touch down gently on the landing pads across 12 levels of rising gravity.",
+    orientation: "landscape", genre: "Arcade", color: "#2a2f5a", best: { key: "best", label: "Best" },
+    packs: ["Simple Space", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
 ];

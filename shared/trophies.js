@@ -272,6 +272,19 @@
       ["streak", "On a Streak", "Match 5 pairs in a row", "silver", (e) => e.type === "win" && e.streak >= 5],
       ["grand", "Zookeeper", "Finish the Grand Zoo", "gold", (e) => e.type === "win" && e.stage >= 5],
     ],
+    "hoops": [
+      ["first", "Nothing but Net", "Score a swish", "bronze", (e) => e.type === "score" && e.swish],
+      ["fire", "On Fire", "Make 5 baskets in a row", "silver", (e) => e.type === "score" && e.streak >= 5],
+      ["thirty", "Sharpshooter", "Score 30 points in one game", "silver", (e) => e.type === "over" && e.score >= 30],
+      ["sixty", "MVP", "Score 60 points in one game", "gold", (e) => e.type === "over" && e.score >= 60],
+    ],
+    "lander": [
+      ["first", "The Eagle Has Landed", "Make your first landing", "bronze", (e) => e.type === "land"],
+      ["x5", "Pinpoint", "Land on a x5 pad", "silver", (e) => e.type === "land" && e.mult >= 5],
+      ["feather", "Feather Touch", "Make an extra-gentle landing", "bronze", (e) => e.type === "land" && e.gentle],
+      ["six", "Veteran Pilot", "Land on level 6", "silver", (e) => e.type === "land" && e.level >= 6],
+      ["all", "Mission Complete", "Land on all 12 levels", "gold", (e) => e.type === "over" && e.all],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],

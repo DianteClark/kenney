@@ -138,4 +138,14 @@ window.ARCADE_HOWTO = {
     "Two of the same animal stay face up.",
     "Mismatches flip back, so remember where they were!",
     "Fewer moves earns more stars and opens the next zoo."] },
+  "hoops": { goal: "Score as many points as you can in 60 seconds.", steps: [
+    "Flick the ball upward toward the hoop. Faster flicks throw harder.",
+    "A basket is 2 points, a clean swish 3, and each adds time to the clock.",
+    "Three baskets in a row and you're on fire: double points.",
+    "After a few baskets the hoop starts to move."] },
+  "lander": { goal: "Land softly on a yellow pad on every level.", steps: [
+    "Hold the arrow buttons to tilt the ship. Hold the big button to fire the engine.",
+    "Touch down slowly, level, and inside the pad's lights.",
+    "Speeds turn green when they are safe to land.",
+    "Harder pads score more (x2, x3, x5), and leftover fuel is bonus."] },
 };
