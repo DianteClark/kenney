@@ -63,4 +63,10 @@ window.ARCADE_GAMES = [
   { id: "pets", title: "Cube Pets Brawl", tagline: "Autobattler: shop for pets, merge copies to level them up, and watch your team fight.",
     orientation: "landscape", genre: "Strategy", color: "#8fd16f", best: { key: "best", label: "Best wins" },
     packs: ["Cube Pets", "Digital Audio", "Impact Sounds", "RPG Audio", "Music Jingles", "Music Loops"] },
+  { id: "bricks", title: "Brick Blitz", tagline: "Breakout with 12 levels, steel bricks, lasers, multi-ball and more power-ups.",
+    orientation: "portrait", genre: "Arcade", color: "#2a3a8a", best: { key: "best", label: "Best" },
+    packs: ["Puzzle Pack 1", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "blocks", title: "Block Drop", tagline: "The classic falling-block puzzle: rotate, slide and clear lines as the speed climbs.",
+    orientation: "portrait", genre: "Puzzle", color: "#3b2a6e", best: { key: "best", label: "Best" },
+    packs: ["Puzzle Pack 1", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];

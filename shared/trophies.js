@@ -231,6 +231,21 @@
       ["champ", "Champions", "Win 10 battles in one run", "gold", (e) => e.type === "run" && e.champion],
       ["flawless", "Flawless Run", "Become champion without losing a life", "gold", (e) => e.type === "run" && e.flawless],
     ],
+    "bricks": [
+      ["first", "Brickbreaker", "Clear level 1", "bronze", (e) => e.type === "clear"],
+      ["five", "Wrecking Ball", "Clear level 5", "silver", (e) => e.type === "clear" && e.level >= 5],
+      ["twelve", "Brick Master", "Clear all 12 levels", "gold", (e) => e.type === "clear" && e.level >= 12],
+      ["multi", "Juggler", "Have 3 balls in play", "bronze", (e) => e.type === "multi" && e.balls >= 3],
+      ["perfect", "Untouchable", "Clear a level without losing a life", "silver", (e) => e.type === "clear" && e.lives >= 3 && e.level >= 2],
+      ["score", "High Roller", "Score 10,000 in one game", "gold", (e) => e.type === "over" && e.score >= 10000],
+    ],
+    "blocks": [
+      ["first", "Line Up", "Clear your first line", "bronze", (e) => e.type === "lines"],
+      ["four", "Big Drop", "Clear 4 lines at once", "silver", (e) => e.type === "lines" && e.n >= 4],
+      ["fifty", "Line Worker", "Clear 50 lines in one game", "silver", (e) => e.type === "lines" && e.lines >= 50],
+      ["level10", "Speed Demon", "Reach level 10", "gold", (e) => e.level >= 10],
+      ["score", "Six Figures", "Score 100,000 in one game", "gold", (e) => e.type === "over" && e.score >= 100000],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],

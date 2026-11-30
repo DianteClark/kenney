@@ -108,4 +108,14 @@ window.ARCADE_HOWTO = {
     "Buy a copy of a pet you own to merge them: +1/+1 and levels.",
     "Tap a pet on your team, then another slot to move it. The front pet fights first.",
     "Press Battle! and watch. Read each pet's ability to build combos."] },
+  "bricks": { goal: "Smash every brick to clear the level.", steps: [
+    "Drag anywhere to move the paddle. Tap to launch the ball.",
+    "Where the ball hits the paddle decides its angle.",
+    "Shiny bricks take two hits. Purple blocks never break.",
+    "Catch the falling capsules: W wide, M multi-ball, S slow, L lasers, + life."] },
+  "blocks": { goal: "Clear lines for as long as you can.", steps: [
+    "Drag left or right to slide the piece.",
+    "Tap to rotate. Drag down to drop faster, flick down to slam it.",
+    "Fill a whole row to clear it. Four at once scores big.",
+    "Flick up or tap HOLD to save a piece for later."] },
 };
