@@ -84,8 +84,77 @@
 
   function home() { location.href = root; }
 
+  // ---------- Which game is this page? ----------
+  const gm = location.pathname.match(/\/games\/([^/]+)\//);
+  const gameId = gm ? gm[1] : null;
+
+  // ---------- Play stats (sessions, time played, last played) ----------
+  function stats(id) { return raw.get(id + ".__stats", { plays: 0, time: 0, last: 0 }); }
+  if (gameId) {
+    const k = gameId + ".__stats";
+    const st = stats(gameId);
+    st.plays++; st.last = Date.now(); raw.set(k, st);
+    let lastTick = Date.now();
+    const tick = () => {
+      const now = Date.now();
+      if (!document.hidden && !blocked) { const s = stats(gameId); s.time += Math.min(30, (now - lastTick) / 1000); s.last = now; raw.set(k, s); }
+      lastTick = now;
+    };
+    setInterval(tick, 10000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) tick(); else lastTick = Date.now(); });
+    window.addEventListener("pagehide", tick);
+  }
+
+  // ---------- "How to play" card ----------
+  let howtoEl = null;
+  function loadHowto(cb) {
+    if (window.ARCADE_HOWTO) return cb();
+    const s = document.createElement("script");
+    s.src = root + "shared/howto.js"; s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function showHowto(id, onClose) {
+    id = id || gameId;
+    loadHowto(() => {
+      const h = window.ARCADE_HOWTO && window.ARCADE_HOWTO[id];
+      if (!h || howtoEl) return;
+      const g = (window.ARCADE_GAMES || []).find((x) => x.id === id);
+      howtoEl = document.createElement("div");
+      howtoEl.className = "howto";
+      howtoEl.setAttribute("role", "dialog");
+      howtoEl.innerHTML = '<div class="howto-card"><small>How to play</small><h2>' + esc(h.title || (g && g.title) || document.title.split("·")[0].trim()) + "</h2>" +
+        '<p class="goal">' + esc(h.goal) + "</p><ol>" + h.steps.map((t) => "<li>" + esc(t) + "</li>").join("") + "</ol>" +
+        '<button type="button" class="howto-ok">Got it</button></div>';
+      const close = (e) => {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        if (!howtoEl) return;
+        raw.set(id + ".__howto", 1);
+        const el = howtoEl; howtoEl = null;
+        el.classList.remove("in"); setTimeout(() => el.remove(), 220);
+        if (onClose) onClose();
+      };
+      howtoEl.querySelector(".howto-ok").addEventListener("click", close);
+      howtoEl.addEventListener("pointerdown", (e) => { e.stopPropagation(); if (e.target === howtoEl) close(e); });
+      ["pointerup", "touchstart", "touchend", "mousedown", "mouseup"].forEach((t) => howtoEl.addEventListener(t, (e) => e.stopPropagation()));
+      document.body.appendChild(howtoEl);
+      requestAnimationFrame(() => requestAnimationFrame(() => howtoEl && howtoEl.classList.add("in")));
+    });
+  }
+  // First visit to a game: show the card once the loader is gone.
+  if (gameId && !raw.get(gameId + ".__howto", 0) && !/[?&]nohowto/.test(location.search) && !(navigator.webdriver && !/[?&]howto/.test(location.search))) {
+    let tries = 0;
+    const wait = () => {
+      if (document.querySelector(".boot-loader") && tries++ < 60) return setTimeout(wait, 250);
+      setTimeout(() => showHowto(gameId), 300);
+    };
+    window.addEventListener("load", wait);
+  }
+
   window.Arcade = {
-    root, settings, store, vibrate, isTouch, requireOrientation, home,
+    root, settings, store, vibrate, isTouch, requireOrientation, home, gameId, stats,
+    howto: showHowto,
+    get howtoOpen() { return !!howtoEl; },
     get blocked() { return blocked; },
   };
 })();

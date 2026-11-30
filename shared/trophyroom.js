@@ -9,6 +9,11 @@
     try { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); } catch (e) { return ""; }
   }
 
+  function playTime(id) {
+    const st = A.stats ? A.stats(id) : null; if (!st || !st.time) return "";
+    const m = Math.round(st.time / 60);
+    return " · " + (m < 1 ? "<1 min" : m < 60 ? m + " min" : (m / 60).toFixed(1).replace(/\.0$/, "") + " h");
+  }
   function render() {
     const all = TR.progress();
     document.getElementById("summary").textContent = `${all.have} of ${all.total} trophies earned`;
@@ -44,7 +49,7 @@
       sec.innerHTML =
         `<a class="tr-head" href="games/${g.id}/">` +
         `<span class="tr-thumb" style="background-image:url('games/${g.id}/thumb.jpg');--tint:${g.color}"></span>` +
-        `<span class="tr-name"><b></b><small>${p.have} / ${p.total}</small></span>` +
+        `<span class="tr-name"><b></b><small>${p.have} / ${p.total}${playTime(g.id)}</small></span>` +
         `<span class="tr-mini"><i style="width:${Math.round((p.have / p.total) * 100)}%"></i></span>` +
         `<span class="tr-play">Play</span></a><ul></ul>`;
       sec.querySelector(".tr-name b").textContent = g.title;

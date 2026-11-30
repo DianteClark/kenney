@@ -377,8 +377,9 @@
       y += s(104);
       card.add(Kit.button(this, 0, y, { label: "Arcade", color: "red", icon: "home", w: 360, sfx: "ui-back", onClick: () => A.home() }));
       y += s(112);
-      card.add(Kit.settingToggle(this, -s(56), y, "sound", { color: "grey" }));
-      card.add(Kit.settingToggle(this, s(56), y, "music", { color: "grey" }));
+      card.add(Kit.settingToggle(this, -s(112), y, "sound", { color: "grey" }));
+      card.add(Kit.settingToggle(this, 0, y, "music", { color: "grey" }));
+      card.add(Kit.iconButton(this, s(112), y, "question", { color: "grey", onClick: () => A.howto() }));
       Kit.popIn(this, card);
       dim.setAlpha(0);
       this.tweens.add({ targets: dim, alpha: 1, duration: 180 });
@@ -388,7 +389,7 @@
       Kit.sfx(this, "ui-open");
     }
     resume() {
-      if (A.blocked) return; // keep paused while the phone is the wrong way round
+      if (A.blocked || A.howtoOpen) return; // keep paused while the phone is the wrong way round
       Kit.sfx(this, "ui-close");
       this.scene.resume(this.from);
       this.scene.stop();

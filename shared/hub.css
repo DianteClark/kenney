@@ -61,3 +61,16 @@ footer a { color: var(--ink); }
   .toggle { width: 40px; height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .card { animation: none; transition: none; } }
+
+/* ---------- Jump back in ---------- */
+.recent { margin: 0 0 18px; }
+.recent h3 { margin: 0 0 10px; font-family: "KFutureNarrow", "KFuture", sans-serif; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #ffcf4a; font-weight: 400; }
+.recent-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.recent-card { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgba(255,255,255,.06); color: #fff; text-decoration: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); min-width: 0; }
+.recent-card:active { transform: scale(.98); }
+@media (hover: hover) { .recent-card:hover { background: rgba(255,255,255,.11); } }
+.rthumb { flex: none; width: 58px; height: 40px; border-radius: 9px; background-size: cover; background-position: center; }
+.rtext { display: flex; flex-direction: column; min-width: 0; }
+.rtext b { font-family: "KFuture", sans-serif; font-weight: 400; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rtext small { font-size: 12px; color: #aeb5e6; }
+@media (max-width: 520px) { .recent-row { grid-template-columns: 1fr 1fr; } }

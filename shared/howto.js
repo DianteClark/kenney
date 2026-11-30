@@ -1,0 +1,93 @@
+/* Kenney Arcade – "How to play" cards. Shown the first time a game is opened and from every pause menu. */
+window.ARCADE_HOWTO = {
+  "tappy-plane": { goal: "Fly as far as you can.", steps: [
+    "Tap anywhere to flap. Let go to glide down.",
+    "Fly through the gaps. Rocks and the ground end your flight.",
+    "Grab stars for bonus points. Shields save you from one crash.",
+    "Spend stars in the hangar to unlock new planes."] },
+  "space-shooter": { goal: "Survive the waves and beat the mothership.", steps: [
+    "Drag anywhere to fly. Your lasers fire on their own.",
+    "Catch power-ups for extra guns, shields and bombs.",
+    "Every few waves a boss arrives. Keep moving!",
+    "Clear the campaign to unlock Endless mode."] },
+  sokoban: { goal: "Push every crate onto a target.", steps: [
+    "Swipe or use the arrows to walk.",
+    "You can push crates, but never pull them.",
+    "Undo is free. Restart if you get stuck.",
+    "Solve in the fewest moves to earn all three stars."] },
+  solitaire: { goal: "Move every card to the four foundations.", steps: [
+    "Build down in alternating colours on the table.",
+    "Tap a card to send it to the best spot, or drag it.",
+    "Tap the deck to draw. Undo and hints are unlimited.",
+    "Play the Daily Deal for a new shuffle every day."] },
+  tanks: { goal: "Hold the crossroads as long as you can.", steps: [
+    "Left stick drives. Right stick aims and fires.",
+    "Grab the drops: repairs, rapid fire and shields.",
+    "Every fifth wave a heavy boss tank rolls in.",
+    "Your score grows with every tank you stop."] },
+  dungeon: { goal: "Dive as deep as you dare.", steps: [
+    "Swipe, use the pad or tap a tile to walk.",
+    "Bump into a monster to attack it. Each step is a turn.",
+    "Pick up potions, shields, swords and gold.",
+    "Find the stairs to go down. Every fifth floor has a boss."] },
+  platformer: { goal: "Reach the flag in every level.", steps: [
+    "Hold the left half of the screen to run, tap the right half to jump.",
+    "Jump on enemies to stomp them. Spikes and water hurt.",
+    "Find the three gems hidden in each level.",
+    "Beat a level's target time for a gold clock."] },
+  minigolf: { goal: "Sink every hole in as few putts as possible.", steps: [
+    "Drag back from anywhere to aim. Pull further for more power.",
+    "Release to putt.",
+    "Par is the target. Under par is a birdie!",
+    "Play the Front Nine, the Back Nine or the full eighteen."] },
+  towerdefense: { goal: "Stop every saucer before it reaches the crystal.", steps: [
+    "Tap a grass tile to build a tower.",
+    "Tap a tower to upgrade or sell it.",
+    "Each tower type is good against different enemies.",
+    "Use fast-forward when your defence is ready."] },
+  racer: { goal: "Win the race.", steps: [
+    "Hold the left or right side of the screen to steer.",
+    "Hold both sides to brake.",
+    "Drive over boost pads for a burst of speed.",
+    "Try Time Trial to race your own best lap."] },
+  bunny: { goal: "Bounce as high as you can.", steps: [
+    "Tilt your phone or hold the sides to steer.",
+    "Springs, wings and jetpacks shoot you skyward.",
+    "Bounce on monsters to beat them. Touching their sides hurts.",
+    "Collect carrots to unlock new bunnies."] },
+  topple: { goal: "Knock out every alien.", steps: [
+    "Drag back on the slingshot, aim and let go.",
+    "Wood breaks easily. Stone and metal need heavy shots.",
+    "Tap a bomb in flight to blow it up.",
+    "Fewer shots means more stars."] },
+  gems: { goal: "Reach each level's goal before you run out of moves.", steps: [
+    "Swap two neighbouring gems to make a line of three.",
+    "Four in a row makes a line blaster. An L or T makes a bomb.",
+    "Five in a row makes a rainbow gem.",
+    "Ice and stone blockers break when you match next to them."] },
+  ski: { goal: "Ski as far as you can.", steps: [
+    "Hold the left or right side to carve.",
+    "Ski through gates to build your combo.",
+    "Hit ramps to jump over trouble.",
+    "After 2,000 m the yeti gives chase. Don't stop!"] },
+  foam: { goal: "Score as many points as you can in 60 seconds.", steps: [
+    "Tap targets to blast them.",
+    "Don't hit the dummies.",
+    "Gold targets and fast hits score more.",
+    "Earn points to unlock new blasters. Try Survival mode too."] },
+  dominoes: { goal: "First player to 50 points wins.", steps: [
+    "Play a tile that matches an open end of the line.",
+    "Tap a highlighted tile, then tap the end to play it.",
+    "If you can't play, you draw from the boneyard.",
+    "In All Fives, score whenever the ends add up to a multiple of 5."] },
+  words: { goal: "Find every word in the crate.", steps: [
+    "Tap letters to spell a word, then tap Enter.",
+    "Every word in the list must be found to clear the level.",
+    "Extra words count as bonus words and earn coins.",
+    "Spend coins on hints. A new Daily Crate comes every day."] },
+  marble: { goal: "Connect the track from the start to the hole.", steps: [
+    "Tap a piece to spin it.",
+    "Pieces that connect to the start light up.",
+    "When the run is complete, the marble rolls home.",
+    "Use fewer taps to earn more stars."] },
+};

@@ -60,8 +60,29 @@
     const bar = document.getElementById("trophy-bar"); if (bar) bar.style.width = Math.round((p.have / p.total) * 100) + "%";
   }
 
+  function played(sec) {
+    if (sec < 60) return "Just started";
+    const m = Math.round(sec / 60);
+    return m < 60 ? m + " min played" : (m / 60).toFixed(m < 600 ? 1 : 0).replace(/\.0$/, "") + " h played";
+  }
+  function renderRecent() {
+    const box = document.getElementById("recent"); if (!box) return;
+    const list = games.map((g) => ({ g, st: Arcade.stats(g.id) })).filter((x) => x.st.last).sort((a, b) => b.st.last - a.st.last).slice(0, 4);
+    box.hidden = !list.length;
+    const row = box.querySelector(".recent-row"); row.innerHTML = "";
+    list.forEach(({ g, st }) => {
+      const a = document.createElement("a");
+      a.className = "recent-card"; a.href = "games/" + g.id + "/";
+      a.innerHTML = '<span class="rthumb" style="background-image:url(\'games/' + g.id + '/thumb.jpg\')"></span><span class="rtext"><b></b><small></small></span>';
+      a.querySelector("b").textContent = g.title;
+      a.querySelector("small").textContent = played(st.time);
+      row.appendChild(a);
+    });
+  }
+
   function render() {
     paintTrophyCount();
+    renderRecent();
     grid.innerHTML = "";
     games.filter((g) => current === "All" || g.genre === current).forEach((g, i) => {
       const a = document.createElement("a");

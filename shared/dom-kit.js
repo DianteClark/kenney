@@ -150,8 +150,8 @@
       if (o.onRestart) btns.appendChild(DK.button("Restart", { color: "blue", icon: "return", onClick: () => { close(); pauseModal = null; o.onRestart(); } }));
       btns.appendChild(DK.button("Arcade", { color: "red", icon: "home", sfx: "ui-back", onClick: () => A.home() }));
       card.appendChild(btns);
-      const tg = el("div", "toggles"); tg.append(DK.toggle("sound"), DK.toggle("music")); card.appendChild(tg);
-      function resume() { if (A.blocked) return; close(); pauseModal = null; if (o.onResume) o.onResume(); }
+      const tg = el("div", "toggles"); tg.append(DK.toggle("sound"), DK.toggle("music"), DK.button("", { square: true, icon: "question", title: "How to play", onClick: () => A.howto() })); card.appendChild(tg);
+      function resume() { if (A.blocked || A.howtoOpen) return; close(); pauseModal = null; if (o.onResume) o.onResume(); }
     });
   };
   /** Adds the top-right pause button and auto-pauses when the tab hides or the phone is rotated. */
