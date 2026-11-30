@@ -72,4 +72,13 @@ window.ARCADE_GAMES = [
   { id: "snake", title: "Snack Snake", tagline: "Classic snake with pixel snacks. Swipe to turn, grow long, and grab the golden donuts.",
     orientation: "portrait", genre: "Arcade", color: "#2f5d3a", best: { key: "best", label: "Best" },
     packs: ["Pixel Platformer Food Expansion", "Retro Sounds 1", "Music Loops"] },
+  { id: "mines", title: "Mine Field", tagline: "Minesweeper in three sizes. Your first tap is always safe; long-press to plant a flag.",
+    orientation: "portrait", genre: "Puzzle", color: "#5a7a3a", best: { key: "best_easy", label: "Easy best (s)", lower: true },
+    packs: ["Tank Pack", "Board Game Icons", "Interface Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "four", title: "Four Up", tagline: "Connect four with animal tokens. Beat the computer on three levels or play a friend.",
+    orientation: "portrait", genre: "Strategy", color: "#2f6fd6", best: { key: "wins", label: "Wins" },
+    packs: ["Animal Pack Remastered", "Impact Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
+  { id: "memory", title: "Pair Up", tagline: "Memory matching with 30 animal faces across six zoos, from 6 pairs to 18.",
+    orientation: "portrait", genre: "Puzzle", color: "#f7c26b", best: { key: "cleared", label: "Zoos" },
+    packs: ["Animal Pack Remastered", "Interface Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
 ];

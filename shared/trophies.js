@@ -253,6 +253,25 @@
       ["fifty", "Noodle", "Reach a length of 50", "gold", (e) => e.type === "eat" && e.length >= 50],
       ["classic", "Old School", "Score 30 in Classic mode", "silver", (e) => e.type === "over" && e.mode === "classic" && e.score >= 30],
     ],
+    "mines": [
+      ["easy", "Sweeper", "Clear an Easy field", "bronze", (e) => e.type === "win"],
+      ["medium", "Bomb Squad", "Clear a Medium field", "silver", (e) => e.type === "win" && e.diff !== "easy"],
+      ["hard", "Minesweeper General", "Clear a Hard field", "gold", (e) => e.type === "win" && e.diff === "hard"],
+      ["fast", "Speed Sweep", "Clear an Easy field in under 30 seconds", "silver", (e) => e.type === "win" && e.diff === "easy" && e.secs < 30],
+    ],
+    "four": [
+      ["first", "Four Sure", "Beat the computer", "bronze", (e) => e.type === "end" && e.won],
+      ["normal", "Sharp Thinker", "Beat the computer on Normal", "silver", (e) => e.type === "end" && e.won && e.level !== "easy"],
+      ["hard", "Grandmaster", "Beat the computer on Hard", "gold", (e) => e.type === "end" && e.won && e.level === "hard"],
+      ["quick", "Quick Draw", "Win in 10 moves or fewer", "silver", (e) => e.type === "end" && e.won && e.moves <= 10],
+      ["friends", "Pass and Play", "Finish a two-player game", "bronze", (e) => e.type === "end" && e.mode === "2p"],
+    ],
+    "memory": [
+      ["first", "Matchmaker", "Finish your first zoo", "bronze", (e) => e.type === "win"],
+      ["three", "Photographic", "Earn 3 stars on a zoo", "silver", (e) => e.type === "win" && e.stars >= 3],
+      ["streak", "On a Streak", "Match 5 pairs in a row", "silver", (e) => e.type === "win" && e.streak >= 5],
+      ["grand", "Zookeeper", "Finish the Grand Zoo", "gold", (e) => e.type === "win" && e.stage >= 5],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],

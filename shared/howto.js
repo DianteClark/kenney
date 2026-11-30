@@ -123,4 +123,19 @@ window.ARCADE_HOWTO = {
     "Every snack makes you longer and a little faster.",
     "Golden donuts are worth 5 but vanish quickly.",
     "Classic: walls end the run. Wrap: slide through to the other side."] },
+  "mines": { goal: "Open every safe square without hitting a mine.", steps: [
+    "Tap a square to dig. Your first dig is always safe.",
+    "Numbers tell you how many mines touch that square.",
+    "Long-press, or switch to Flag mode, to mark a mine.",
+    "Tap a number whose mines are all flagged to open its neighbours."] },
+  "four": { goal: "Get four of your tokens in a row.", steps: [
+    "Tap a column to drop your token. It falls to the lowest free spot.",
+    "Four in a row wins: across, up or diagonal.",
+    "Block your opponent's lines before they finish them.",
+    "Play the computer on Easy, Normal or Hard, or pass the phone to a friend."] },
+  "memory": { goal: "Find every pair in as few moves as you can.", steps: [
+    "Tap a card to flip it, then tap a second one.",
+    "Two of the same animal stay face up.",
+    "Mismatches flip back, so remember where they were!",
+    "Fewer moves earns more stars and opens the next zoo."] },
 };
