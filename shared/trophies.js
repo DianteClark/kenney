@@ -117,6 +117,8 @@
       ["stars", "Clean Sweep", "3 stars on every track", "gold", (e, s) => { const t = s.get("tracks", {}); return Object.keys(t).length >= e.tracks && Object.values(t).every((v) => v.stars >= 3); }],
       ["boost", "Nitro Junkie", "Hit 15 boost pads in one race", "silver", (e) => e.boosts >= 15],
       ["comeback", "Comeback Kid", "Win after being last on lap 1", "gold", and(ev("finish"), (e) => e.place === 1 && e.wasLast)],
+      ["trial", "Against Yourself", "Finish a Time Trial", "bronze", (e) => e.type === "trial"],
+      ["ghost", "Ghost Buster", "Beat your own ghost in a Time Trial", "silver", (e) => e.type === "trial" && e.beatGhost],
     ],
     bunny: [
       ["hop", "First Hops", "Score 100", "bronze", (e) => e.score >= 100],

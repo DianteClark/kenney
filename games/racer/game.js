@@ -223,8 +223,9 @@ function makeCar(model, isPlayer, grid) {
   return car;
 }
 
-function startRace(idx) {
+function startRace(idx, trial) {
   if (titleEl) { titleEl.remove(); titleEl = null; }
+  S.trial = trial === undefined ? !!S.trial : !!trial;
   if (resultsModal) { resultsModal.close(); resultsModal = null; }
   buildTrack(idx);
   S.laps = R.track.laps;
@@ -232,8 +233,18 @@ function startRace(idx) {
   const mine = colors[store.get("car", 0)] || "racer-red";
   const rivals = RIVALS.filter((r) => r.model !== mine);
   S.cars = [];
-  rivals.slice(0, 5).forEach((r, k) => { const c = makeCar(r.model, false, k); c.skill = r.skill + idx * 0.02 + (Math.random() - 0.5) * 0.04; c.name = r.name; S.cars.push(c); });
-  S.player = makeCar(mine, true, 5); S.player.name = "You";
+  if (!S.trial) rivals.slice(0, 5).forEach((r, k) => { const c = makeCar(r.model, false, k); c.skill = r.skill + idx * 0.02 + (Math.random() - 0.5) * 0.04; c.name = r.name; S.cars.push(c); });
+  S.player = makeCar(mine, true, S.trial ? 1 : 5); S.player.name = "You";
+  // time trial: record this run and race last best run's ghost
+  S.rec = []; S.recT = 0;
+  if (S.ghostObj) { R.world.remove(S.ghostObj); S.ghostObj = null; }
+  S.ghost = S.trial ? store.get("ghost" + idx, null) : null;
+  if (S.ghost) {
+    const g = clone(S.ghost.model || mine);
+    g.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.38; o.material.depthWrite = false; o.castShadow = false; } });
+    S.ghostObj = new THREE.Group(); S.ghostObj.add(g); R.world.add(S.ghostObj);
+    S.ghostObj.position.copy(S.player.pos); S.ghostObj.rotation.y = S.player.heading;
+  }
   S.cars.push(S.player);
   S.time = 0; S.state = "countdown"; S.countdown = 3.2; S.lastBeep = 4;
   camPos.copy(S.player.pos).add(new THREE.Vector3(-Math.sin(S.player.heading) * 9, 5, -Math.cos(S.player.heading) * 9));
@@ -331,6 +342,18 @@ function updateCars(dt) {
     c.obj.rotation.y = c.heading;
     c.obj.rotation.z = -(c.steerVis || 0) * Math.min(1, c.speed / MAX_SPEED) * 0.06;
   }
+  // time trial: record the player every 0.1 s and move the ghost along the saved run
+  if (S.trial && S.state === "race" && !S.player.finished) {
+    while (S.recT <= S.time) { S.rec.push([+S.player.pos.x.toFixed(2), +S.player.pos.z.toFixed(2), +S.player.heading.toFixed(3), +S.player.progress.toFixed(4)]); S.recT += 0.1; }
+  }
+  if (S.ghostObj && S.ghost) {
+    const f = Math.min(S.ghost.path.length - 1, (S.state === "race" || S.state === "done" ? S.time : 0) / 0.1);
+    const i0 = Math.floor(f), i1 = Math.min(S.ghost.path.length - 1, i0 + 1), k = f - i0;
+    const a = S.ghost.path[i0], b = S.ghost.path[i1];
+    let dh = b[2] - a[2]; dh = Math.atan2(Math.sin(dh), Math.cos(dh));
+    S.ghostObj.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k);
+    S.ghostObj.rotation.y = a[2] + dh * k;
+  }
   // simple car-to-car pushes
   for (let a = 0; a < S.cars.length; a++) for (let b = a + 1; b < S.cars.length; b++) {
     const A1 = S.cars[a], B1 = S.cars[b];
@@ -350,7 +373,8 @@ function finishCar(c) {
     S.state = "done";
     const place = S.results.length;
     DK.sfx(place === 1 ? "win" : "finish", { volume: 0.8 });
-    DK.toast(place === 1 ? "You win!" : `Finished ${ordinal(place)}`, fmt(c.finishTime), 2000);
+    if (S.trial) DK.toast("Finish!", fmt(c.finishTime), 2000);
+    else DK.toast(place === 1 ? "You win!" : `Finished ${ordinal(place)}`, fmt(c.finishTime), 2000);
     setTimeout(showResults, 2300);
   }
 }
@@ -359,7 +383,27 @@ const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 >> 3 ^ 1 && n % 10
 const fmt = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, "0")}`;
 
 let resultsModal = null;
+function showTrialResults() {
+  const me = S.player, key = "trial" + R.idx;
+  const prev = store.get(key, null);
+  const ghostT = S.ghost ? S.ghost.time : null;
+  const newBest = !prev || me.finishTime < prev;
+  if (newBest) { store.set(key, me.finishTime); store.set("ghost" + R.idx, { time: me.finishTime, model: S.player.model, path: S.rec }); }
+  A.trophies.report("racer", { type: "trial", beatGhost: ghostT != null && me.finishTime < ghostT, time: me.finishTime, track: R.idx });
+  if (engine) { engine.stop(); engine = null; }
+  resultsModal = DK.results({
+    title: "Time Trial",
+    badge: newBest ? (ghostT ? "You beat your ghost!" : "New record!") : null,
+    lines: [["Track", R.track.name], ["Time", fmt(me.finishTime)], ["Best lap", me.bestLap < Infinity ? fmt(me.bestLap) : "-"], ["Record", fmt(newBest ? me.finishTime : prev)]],
+    buttons: [
+      { label: "Race the ghost", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => startRace(R.idx, true) },
+      { label: "Tracks", color: "blue", icon: "menuGrid", onClick: () => { leaveRace(); showTitle(); } },
+    ],
+  });
+}
+
 function showResults() {
+  if (S.trial) return showTrialResults();
   const me = S.player;
   const order = [...S.cars].sort((a, b) => (a.finished && b.finished ? a.finishTime - b.finishTime : b.progress - a.progress));
   const place = order.indexOf(me) + 1;
@@ -387,6 +431,7 @@ function showResults() {
 function leaveRace() {
   hud.remove(); steerL.remove(); steerR.remove(); mini.remove();
   if (engine) { engine.stop(); engine = null; }
+  if (S.ghostObj) { R.world.remove(S.ghostObj); S.ghostObj = null; }
   S.state = "title";
 }
 
@@ -457,7 +502,11 @@ function drawMini() {
 function updateHud() {
   const order = [...S.cars].sort((a, b) => (a.finished && b.finished ? a.finishTime - b.finishTime : (b.finished ? 1 : 0) - (a.finished ? 1 : 0) || b.progress - a.progress));
   const place = order.indexOf(S.player) + 1;
-  chipPos.innerHTML = `POS <b>${place}</b>/${S.cars.length}`;
+  if (S.trial) {
+    const g = S.ghost;
+    if (g && S.state === "race") { const gp = g.path[Math.min(g.path.length - 1, Math.floor(S.time / 0.1))]; const ahead = S.time > g.time || S.player.progress >= gp[3]; chipPos.innerHTML = ahead ? "GHOST <b>BEHIND</b>" : "GHOST <b>AHEAD</b>"; }
+    else chipPos.innerHTML = g ? "GHOST" : "TIME <b>TRIAL</b>";
+  } else chipPos.innerHTML = `POS <b>${place}</b>/${S.cars.length}`;
   chipLap.innerHTML = `LAP <b>${Math.max(1, Math.min(S.laps, S.player.lap))}</b>/${S.laps}`;
   chipTime.innerHTML = `<b>${fmt(S.time)}</b>`;
 }
@@ -468,16 +517,23 @@ function showTitle() {
   S.state = "title";
   buildTrack(0);
   titleEl = DK.el("div", "dk-title");
-  titleEl.innerHTML = "<h1>TURBO LAPS</h1><p>Three laps. Five rivals. One trophy.</p>";
+  titleEl.innerHTML = S.trial ? "<h1>TURBO LAPS</h1><p>Time Trial: race your own ghost.</p>" : "<h1>TURBO LAPS</h1><p>Three laps. Five rivals. One trophy.</p>";
   const prog = store.get("tracks", {});
+  const modes = DK.el("div"); modes.style.cssText = "display:flex;gap:8px";
+  [["Race", false], ["Time Trial", true]].forEach(([n, t]) => {
+    const b = DK.button(n, { color: !!S.trial === t ? "yellow" : "grey", small: true, sfx: "ui-select", onClick: () => { S.trial = t; titleEl.remove(); titleEl = null; showTitle(); } });
+    modes.appendChild(b);
+  });
+  titleEl.appendChild(modes);
   const row = DK.el("div"); row.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;justify-content:center";
   TRACKS.forEach((t, i) => {
     const open = i === 0 || (prog["track" + (i - 1)] && prog["track" + (i - 1)].place <= 3);
     const p = prog["track" + i];
-    const b = DK.button(open ? t.name : "", { color: open ? "blue" : "grey", icon: open ? null : "locked", sfx: open ? "ui-confirm" : "ui-error", onClick: () => { if (open) startRace(i); } });
+    const b = DK.button(open ? t.name : "", { color: open ? (S.trial ? "green" : "blue") : "grey", icon: open ? null : "locked", sfx: open ? "ui-confirm" : "ui-error", onClick: () => { if (open) startRace(i, !!S.trial); } });
     b.style.cssText += ";flex-direction:column;gap:2px;min-width:160px;font-size:16px";
     const s = DK.el("small"); s.style.cssText = "font-size:13px;opacity:.85";
-    s.textContent = open ? (p ? `Best ${fmt(p.time)} · ${ordinal(p.place)}` : `${t.laps} laps`) : "Top 3 unlocks";
+    const tr = store.get("trial" + i, null);
+    s.textContent = !open ? "Top 3 unlocks" : S.trial ? (tr ? `Record ${fmt(tr)} · ghost ready` : "Set a record") : (p ? `Best ${fmt(p.time)} · ${ordinal(p.place)}` : `${t.laps} laps`);
     b.appendChild(s);
     row.appendChild(b);
   });
