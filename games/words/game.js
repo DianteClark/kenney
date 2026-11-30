@@ -4,7 +4,11 @@
   let W = 720, H = 1280;
   const store = Arcade.store("words");
   const HINT_COST = 3;
-  let LEVELS = [];
+  let LEVELS = [], DAILY = [];
+  const dayKey = (d) => { d = d || new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+  const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
+  const dailyIndex = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % Math.max(1, DAILY.length); };
+  const dailyStreak = () => { const last = store.get("dailyDone", 0); return last === dayKey() || last === yesterdayKey() ? store.get("dailyStreak", 0) : 0; };
 
   // ------------------------------------------------------------------
   class Preload extends Phaser.Scene {
@@ -13,9 +17,10 @@
       Kit.preloadShared(this);
       this.load.atlas("lt", "assets/tiles.png", "assets/tiles.json");
       this.load.json("levels", "levels.json");
+      this.load.json("daily", "daily.json");
       ["pick", "unpick", "word", "bonus", "wrong", "already", "shuffle", "hint", "complete", "music"].forEach((k) => this.load.audio(k, `assets/${k}.mp3`));
     }
-    create() { LEVELS = this.cache.json.get("levels"); this.scene.start("Title"); }
+    create() { LEVELS = this.cache.json.get("levels"); DAILY = this.cache.json.get("daily") || []; this.scene.start("Title"); }
   }
 
   function backdrop(scene) {
@@ -45,6 +50,11 @@
       Kit.anchor(this, play, 0.5, 0, 0.5, 120);
       const pick = Kit.button(this, 0, 0, { label: "Levels", color: "blue", icon: "menuGrid", w: 300, h: 84, size: 30, onClick: () => Kit.go(this, "Levels", { page: Math.floor(Math.min(level, LEVELS.length - 1) / 30) }) });
       Kit.anchor(this, pick, 0.5, 0, 0.5, 240);
+      const doneToday = store.get("dailyDone", 0) === dayKey(), streak = dailyStreak();
+      const daily = Kit.button(this, 0, 0, { label: doneToday ? "Daily done" : "Daily Crate", color: "yellow", icon: doneToday ? "checkmark" : "star", w: 300, h: 84, size: 28, sfx: "ui-confirm",
+        onClick: () => Kit.go(this, "Play", { daily: dayKey() }) });
+      Kit.anchor(this, daily, 0.5, 0, 0.5, 350);
+      if (streak) Kit.anchor(this, Kit.text(this, 0, 0, `Daily streak: ${streak} day${streak > 1 ? "s" : ""}`, 22, "#ffcf4a"), 0.5, 0, 0.5, 418);
       const coins = Kit.text(this, 0, 0, `Coins ${store.get("coins", 10)}  ·  Bonus words ${store.get("bonusTotal", 0)}`, 24, "#cfe6f5");
       Kit.anchor(this, coins, 0.5, 0, 1, -60);
       Kit.iconButton(this, 56, 56, "home", { size: 72, color: "grey", sfx: "ui-back", onClick: () => Arcade.home() });
@@ -87,14 +97,14 @@
   // ------------------------------------------------------------------
   class Play extends Phaser.Scene {
     constructor() { super("Play"); }
-    init(d) { this.index = d.index || 0; }
+    init(d) { this.index = d.index || 0; this.daily = d.daily || null; this.done = false; }
 
     create() {
       W = this.scale.width; H = this.scale.height;
       backdrop(this);
-      this.L = LEVELS[this.index];
-      const saved = store.get("progress", null);
-      const resume = saved && saved.index === this.index;
+      this.L = this.daily ? DAILY[dailyIndex()] : LEVELS[this.index];
+      const saved = store.get(this.daily ? "dailyProgress" : "progress", null);
+      const resume = saved && (this.daily ? saved.key === this.daily : saved.index === this.index);
       this.found = new Set(resume ? saved.found : []);
       this.revealed = resume ? saved.revealed || {} : {};      // word -> number of letters shown by hints
       this.bonusFound = new Set(resume ? saved.bonus || [] : []);
@@ -107,25 +117,25 @@
       this.buildTop();
       this.buildBoard();
       this.buildRack();
-      Kit.onResize(this, () => this.scene.restart({ index: this.index }));
+      Kit.onResize(this, () => this.scene.restart({ index: this.index, daily: this.daily }));
       Kit.music(this, "music", 0.3);
       Kit.fadeIn(this);
       if (this.found.size === this.L.answers.length) this.time.delayedCall(300, () => this.complete());
     }
 
     save() {
-      store.set("progress", { index: this.index, found: [...this.found], revealed: this.revealed, bonus: [...this.bonusFound], hints: this.hintsUsed });
+      store.set(this.daily ? "dailyProgress" : "progress", { key: this.daily, index: this.index, found: [...this.found], revealed: this.revealed, bonus: [...this.bonusFound], hints: this.hintsUsed });
     }
 
     buildTop() {
-      Kit.iconButton(this, 56, 52, "menuGrid", { size: 72, color: "grey", sfx: "ui-back", onClick: () => Kit.go(this, "Levels", { page: Math.floor(this.index / 30) }) });
-      const lv = Kit.text(this, 0, 0, `Level ${this.index + 1}`, 34, "#ffffff");
+      Kit.iconButton(this, 56, 52, "menuGrid", { size: 72, color: "grey", sfx: "ui-back", onClick: () => (this.daily ? Kit.go(this, "Title") : Kit.go(this, "Levels", { page: Math.floor(this.index / 30) })) });
+      const lv = Kit.text(this, 0, 0, this.daily ? "Daily Crate" : `Level ${this.index + 1}`, 34, this.daily ? "#ffcf4a" : "#ffffff");
       Kit.anchor(this, lv, 0.5, 0, 0, 52);
       this.coinIcon = this.add.image(0, 0, "lt", "coin").setScale(0.42);
       Kit.anchor(this, this.coinIcon, 1, -110, 0, 118);
       this.coinText = this.add.text(0, 0, String(this.coins), Kit.style(32, "#ffcf4a", { align: "left" })).setOrigin(0, 0.5);
       Kit.anchor(this, this.coinText, 1, -82, 0, 118);
-      this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ index: this.index }) });
+      this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ index: this.index, daily: this.daily }) });
       this.bonusText = Kit.text(this, 0, 0, "", 22, "#cfe6f5");
       Kit.anchor(this, this.bonusText, 0.5, 0, 0, 100);
       this.refreshBonus();
@@ -321,6 +331,7 @@
 
     complete() {
       if (this.done) return;
+      if (this.daily) return this.completeDaily();
       this.done = true; this.busy = true;
       const reward = 2 + Math.floor(this.index / 10);
       this.coins += reward; store.set("coins", this.coins);
@@ -344,6 +355,30 @@
       }));
     }
   }
+
+  Play.prototype.completeDaily = function () {
+    this.done = true; this.busy = true;
+    const first = store.get("dailyDone", 0) !== this.daily;
+    let streak = dailyStreak();
+    const reward = first ? 10 : 0;
+    if (first) {
+      streak = store.get("dailyDone", 0) === yesterdayKey() ? store.get("dailyStreak", 0) + 1 : 1;
+      store.set("dailyDone", this.daily); store.set("dailyStreak", streak);
+      this.coins += reward; store.set("coins", this.coins);
+    }
+    store.set("dailyProgress", null);
+    Arcade.trophies.report("words", { type: "daily", streak, hints: this.hintsUsed });
+    Kit.sfx(this, "complete", { volume: 0.8 });
+    Arcade.vibrate([20, 40, 20]);
+    this.rack.forEach((t, i) => this.tweens.add({ targets: t, y: t.y - 40, yoyo: true, delay: i * 60, duration: 220, ease: "Sine.Out" }));
+    if (this.pauseBtn) this.pauseBtn.setVisible(false);
+    this.time.delayedCall(800, () => Kit.results(this, {
+      title: "Daily Crate cracked!",
+      badge: reward ? `+${reward} coins` : null,
+      lines: [["Words", `${this.L.answers.length}`], ["Bonus words", `${this.bonusFound.size}/${this.L.bonus.length}`], ["Daily streak", `${streak} day${streak === 1 ? "" : "s"}`]],
+      buttons: [{ label: "Menu", color: "blue", icon: "menuGrid", onClick: () => Kit.go(this, "Title") }],
+    }));
+  };
 
   window.__words = { get LEVELS() { return LEVELS; } };
   Kit.boot({ id: "words", orientation: "portrait", width: W, height: H, backgroundColor: "#2f6f8f", scenes: [Preload, Title, Levels, Play] });

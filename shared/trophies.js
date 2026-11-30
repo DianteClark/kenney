@@ -198,6 +198,8 @@
       ["bonus", "Bonus Hunter", "Find 25 bonus words", "silver", (e) => e.type === "bonus" && e.total >= 25],
       ["clean", "No Peeking", "Clear a 7-letter level without hints", "silver", (e) => e.type === "level" && e.letters >= 7 && e.hints === 0],
       ["all", "Lexicon", "Clear all 150 levels", "gold", (e) => e.type === "level" && e.cleared >= 150],
+      ["daily", "Daily Digger", "Crack a Daily Crate", "bronze", (e) => e.type === "daily"],
+      ["habit", "Word Habit", "Crack the Daily Crate 3 days in a row", "silver", (e) => e.type === "daily" && e.streak >= 3],
     ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
