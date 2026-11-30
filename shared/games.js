@@ -87,4 +87,7 @@ window.ARCADE_GAMES = [
   { id: "lander", title: "Moon Lander", tagline: "Rotate, burn and touch down gently on the landing pads across 12 levels of rising gravity.",
     orientation: "landscape", genre: "Arcade", color: "#2a2f5a", best: { key: "best", label: "Best" },
     packs: ["Simple Space", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
+  { id: "hop", title: "Road Hop", tagline: "Hop a chick across busy roads and log-filled rivers in 3D. How far can you get?",
+    orientation: "portrait", genre: "3D", color: "#84c765", best: { key: "best", label: "Best" },
+    packs: ["Car Kit", "Nature Kit", "Cube Pets", "Digital Audio", "Impact Sounds", "Foley Sounds", "Music Jingles", "Music Loops"] },
 ];

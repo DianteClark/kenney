@@ -148,4 +148,9 @@ window.ARCADE_HOWTO = {
     "Touch down slowly, level, and inside the pad's lights.",
     "Speeds turn green when they are safe to land.",
     "Harder pads score more (x2, x3, x5), and leftover fuel is bonus."] },
+  "hop": { goal: "Hop as far forward as you can.", steps: [
+    "Tap to hop forward. Swipe left, right or down to hop that way.",
+    "Cars squash you. Water drowns you, so ride the logs and lily pads.",
+    "Trees and rocks block the way.",
+    "Don't dawdle: the road keeps moving forward without you."] },
 };

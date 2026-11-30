@@ -24,7 +24,7 @@
       this.cameras.main.setBackgroundColor(0x0b0d1c);
       for (let i = 0; i < 70; i++) this.add.image(Phaser.Math.Between(0, W), Phaser.Math.Between(0, H * 0.75), Math.random() < 0.8 ? "star_tiny" : "star_small").setAlpha(Phaser.Math.FloatBetween(0.3, 0.9)).setScale(Phaser.Math.FloatBetween(0.12, 0.3));
       this.add.image(W * 0.82, H * 0.2, "station_B").setScale(0.9).setAlpha(0.7).setAngle(-12);
-      this.add.circle(W * 0.12, H * 0.14, 46, 0x4a7bd5).setAlpha(0.9);
+      this.add.circle(W * 0.42, H * 0.13, 40, 0x4a7bd5).setAlpha(0.9);
       this.score = this.carry ? this.carry.score : 0; this.lives = this.carry ? this.carry.lives : 3;
       this.gravity = 34 + this.level * 4.5;
       this.fuel = 100; this.state = "title";

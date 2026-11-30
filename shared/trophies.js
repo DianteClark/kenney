@@ -285,6 +285,13 @@
       ["six", "Veteran Pilot", "Land on level 6", "silver", (e) => e.type === "land" && e.level >= 6],
       ["all", "Mission Complete", "Land on all 12 levels", "gold", (e) => e.type === "over" && e.all],
     ],
+    "hop": [
+      ["first", "Why Did the Chick...", "Reach a distance of 10", "bronze", (e) => e.type === "over" && e.score >= 10],
+      ["fifty", "Road Warrior", "Reach a distance of 50", "silver", (e) => e.score >= 50],
+      ["hundred", "Long Haul", "Reach a distance of 100", "gold", (e) => e.score >= 100],
+      ["coins", "Pocket Money", "Grab 5 coins in one run", "silver", (e) => e.type === "over" && e.coins >= 5],
+      ["splash", "Can't Swim", "Fall in the river", "bronze", (e) => e.type === "over" && e.how === "splash"],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],
