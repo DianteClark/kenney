@@ -27,7 +27,7 @@
     bomb: { mat: "explosive", density: 0.0024, label: "Bomb · tap to blow" },
   };
   const ALIEN_HP = { round: 30, square: 45, suit: 110 };
-  const THEME = { grass: ["bg_grass", "grass", "dirt"], desert: ["bg_desert", "sand", "sand"], shroom: ["bg_shroom", "grass", "dirt"], land: ["bg_land", "snow", "dirt"] };
+  const THEME = { grass: ["bg_grass", "grass", "dirt"], desert: ["bg_desert", "sand", "sand"], shroom: ["bg_shroom", "grass", "dirt"], land: ["bg_land", "snow", "dirt"], dusk: ["bg_dusk", "grass", "dirt"] };
   const VMAX = 25;          // launch speed at full pull (design px per physics step)
   const BALL = 0.8;         // ball scale (70px circle → 56px)
 
@@ -41,7 +41,7 @@
       Kit.preloadShared(this);
       ["wood", "stone", "glass", "metal", "explosive", "aliens", "debris", "tiles"].forEach((k) => this.load.atlasXML(k, `assets/${k}.png`, `assets/${k}.xml`));
       this.load.atlasXML("exr", "assets/ex_regular.png", "assets/ex_regular.xml");
-      ["grass", "desert", "shroom", "land"].forEach((t) => this.load.image("bg_" + t, `assets/bg_${t}.png`));
+      ["grass", "desert", "shroom", "land", "dusk"].forEach((t) => this.load.image("bg_" + t, `assets/bg_${t}.png`));
       ["wood", "woodbreak", "glass", "glassbreak", "stone", "stonebreak", "metal", "metalbreak", "boom", "bigboom", "alien", "thud", "launch", "stretch", "win", "lose", "music"]
         .forEach((k) => this.load.audio(k, `assets/${k}.mp3`));
     }
@@ -84,9 +84,12 @@
       Kit.anchor(this, sub, 0.5, 0);
       const grid = this.add.container(0, 0);
       Kit.anchor(this, grid, 0.5, 0, 0.5, 60);
-      const cols = 6, gx = 200, gy = 200;
+      const cols = 6, gx = 200, gy = 200, rows = Math.ceil(LEVELS.length / cols);
+      const fitGrid = () => grid.setScale(Math.min(1, (this.scale.height - 310) / (rows * gy), (this.scale.width - 40) / (cols * gx)));
+      fitGrid(); Kit.onResize(this, fitGrid);
+      grid.y += 25;
       LEVELS.forEach((L, i) => {
-        const x = ((i % cols) - (cols - 1) / 2) * gx, y = (Math.floor(i / cols) - 0.5) * gy;
+        const x = ((i % cols) - (cols - 1) / 2) * gx, y = (Math.floor(i / cols) - (rows - 1) / 2) * gy;
         const open = i === 0 || prog[i - 1] != null;
         const cell = this.add.container(x, y);
         const panel = Kit.panel(this, 0, 0, 170, 170, { fill: open ? 0xfff3d6 : 0x9aa0b8, stroke: open ? 0x8a5a2b : 0x5a6078 });
@@ -566,7 +569,7 @@
       store.set("cleared", Object.keys(prog).length);
       const bestKey = "best" + this.index;
       const newBest = store.best(bestKey, this.score);
-      Arcade.trophies.report("topple", { type: "win", stars, shots: this.shotsUsed, levels: LEVELS.length });
+      Arcade.trophies.report("topple", { type: "win", stars, shots: this.shotsUsed, levels: LEVELS.length, index: this.index });
       if (this.pauseBtn) this.pauseBtn.setVisible(false);
       this.retryBtn.setVisible(false);
       Kit.stopMusic();

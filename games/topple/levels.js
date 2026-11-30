@@ -122,6 +122,63 @@
       b.block("explosive", "s", 1235, GY); b.block("explosive", "s", 1665, GY);
       b.alien("beige", "round", 1180, GY); b.alien("beige", "round", 1720, GY);
     } },
+    // ---- Twilight ----
+    { name: "Lantern Row", theme: "dusk", ammo: ["wood", "stone", "wood"], build(b) {
+      const a = frame(b, "wood", "glass", 1180, GY);
+      const c = frame(b, "stone", "wood", 1450, GY);
+      const d = frame(b, "glass", "wood", 1720, GY);
+      b.alien("green", "round", 1180, a);
+      b.alien("blue", "square", 1450, c);
+      b.alien("pink", "round", 1720, d);
+    } },
+    { name: "Seesaw", theme: "dusk", ammo: ["stone", "wood", "bomb"], build(b) {
+      const base = b.block("stone", "b", 1450, GY);
+      const plank = b.block("wood", "H", 1450, base);
+      const s1 = b.block("wood", "s", 1370, plank), s2 = b.block("wood", "s", 1530, plank);
+      b.alien("yellow", "round", 1370, s1);
+      b.alien("yellow", "round", 1530, s2);
+      b.block("explosive", "s", 1640, GY);
+      b.alien("beige", "square", 1730, GY);
+    } },
+    { name: "Glasshouse", theme: "dusk", ammo: ["wood", "wood", "wood"], build(b) {
+      const f1 = frame(b, "glass", "glass", 1300, GY);
+      const f2 = frame(b, "glass", "glass", 1600, GY);
+      const top = b.block("glass", "w", 1450, Math.min(f1, f2));
+      b.alien("pink", "round", 1300, GY);
+      b.alien("pink", "round", 1600, GY);
+      b.alien("blue", "suit", 1450, top);
+    } },
+    { name: "Iron Bridge", theme: "dusk", ammo: ["stone", "bomb", "stone"], build(b) {
+      const l = b.block("metal", "V", 1230, GY);
+      b.block("metal", "V", 1450, GY); b.block("metal", "V", 1670, GY);
+      const deck = b.block("stone", "H", 1340, l);
+      b.block("stone", "H", 1560, l);
+      b.alien("green", "suit", 1340, deck);
+      b.alien("green", "suit", 1560, deck);
+      b.block("explosive", "s", 1340, GY);
+      b.alien("beige", "round", 1560, GY);
+    } },
+    { name: "Stacked Deck", theme: "dusk", ammo: ["stone", "stone", "bomb", "wood"], build(b) {
+      let y = GY;
+      ["stone", "wood", "glass", "wood"].forEach((m, k) => {
+        y = frame(b, m, k % 2 ? "stone" : "wood", 1450, y);
+        b.alien(["pink", "blue", "yellow", "green"][k], k % 2 ? "square" : "round", 1450, y);
+      });
+      b.block("explosive", "s", 1450, GY);
+    } },
+    { name: "Midnight Keep", theme: "dusk", ammo: ["bomb", "stone", "bomb", "stone"], build(b) {
+      const base = b.block("metal", "w", 1450, GY);
+      const f1 = frame(b, "metal", "stone", 1450, base, "V");
+      const f2 = frame(b, "stone", "glass", 1450, f1);
+      b.alien("beige", "suit", 1450, base);
+      b.alien("blue", "suit", 1450, f1);
+      b.alien("pink", "round", 1450, f2);
+      const t1 = frame(b, "wood", "wood", 1150, GY);
+      const t2 = frame(b, "wood", "wood", 1750, GY);
+      b.alien("yellow", "square", 1150, t1);
+      b.alien("yellow", "square", 1750, t2);
+      b.block("explosive", "s", 1290, GY); b.block("explosive", "s", 1610, GY);
+    } },
   ];
   window.TOPPLE_GY = GY;
 })();
