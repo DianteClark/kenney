@@ -101,7 +101,8 @@ window.ARCADE_HOWTO = {
     "Tap a grass tile to build. Buildings earn coins every second.",
     "Tap a building to upgrade it, or rebuild it as something bigger.",
     "Clear forests to make room. New buildings unlock as you earn.",
-    "Your island keeps earning while you're away. Grab the gold coins that pop up!"] },
+    "Your island keeps earning while you're away. Grab the gold coins that pop up!",
+    "Tap Islands to sail on. Every finished island boosts income everywhere."] },
   pets: { goal: "Win 10 battles before you run out of lives.", steps: [
     "Each round you get 10 coins. Pets cost 3. Tap one, then Buy.",
     "Buy a copy of a pet you own to merge them: +1/+1 and levels.",

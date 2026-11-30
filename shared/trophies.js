@@ -218,7 +218,9 @@
       ["chests", "Treasure Hunter", "Grab 10 treasure coins", "silver", (e) => e.type === "chest" && e.chests >= 10],
       ["away", "Passive Income", "Collect coins earned while you were away", "bronze", (e) => e.type === "offline"],
       ["million", "Millionaire", "Earn 1,000,000 coins on one island", "silver", (e) => e.type === "earned" && e.earned >= 1e6],
-      ["castle", "Island Complete", "Build the Castle on Meadow Isle", "gold", (e) => e.type === "complete"],
+      ["castle", "Island Complete", "Finish an island by building its castle", "gold", (e) => e.type === "complete"],
+      ["sail", "Set Sail", "Sail to a second island", "silver", (e) => e.type === "sail"],
+      ["archipelago", "Archipelago", "Complete all three islands", "gold", (e) => e.type === "complete" && e.all],
     ],
     pets: [
       ["first", "First Win", "Win a battle", "bronze", (e) => e.type === "battle" && e.result === "win"],

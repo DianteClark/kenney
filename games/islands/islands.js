@@ -9,6 +9,8 @@
  *             a building can be rebuilt as a later one on the same tile
  *   clear     cost to clear a forest / rocks tile into buildable ground
  *   goal      the building that completes the island
+ *   unlock    { island, have }: sail here once that island has that building
+ *   beach     share of the coast ring that is sand
  */
 window.ISLANDS = [
   {
@@ -33,5 +35,46 @@ window.ISLANDS = [
       { id: "castle", name: "Castle", model: "building-castle", cost: 310000000, income: 32000, on: ["grass", "hill"], unlock: { earned: 260000000, have: ["wizard", 1] }, max: 1 },
     ],
     goal: "castle",
+  },
+  {
+    id: "dune", name: "Dune Isle", radius: 4, seed: 23, beach: 0.7,
+    sky: 0xffe2b8, sea: 0x2fb5c4, start: 200,
+    unlock: { island: "meadow", have: "market" },
+    terrain: { desert: 0.55, rocks: 0.25, stone: 0.2 },
+    tiles: {
+      desert: { model: "sand-desert" }, rocks: { model: "sand-rocks", clearTo: "desert", clear: 150 },
+      stone: { model: "stone" }, sand: { model: "sand" },
+      water: { model: "water" }, waterDeco: { model: "water-island" },
+    },
+    buildings: [
+      { id: "village", name: "Village", model: "building-village", cost: 200, income: 8, on: ["desert"] },
+      { id: "dock", name: "Dock", model: "building-dock", cost: 2500, income: 60, on: ["sand"], unlock: { earned: 1500 }, max: 5 },
+      { id: "archery", name: "Archery Range", model: "building-archery", cost: 20000, income: 300, on: ["desert"], unlock: { earned: 15000, have: ["dock", 1] } },
+      { id: "smelter", name: "Smelter", model: "building-smelter", cost: 150000, income: 1500, on: ["stone"], unlock: { earned: 120000 } },
+      { id: "dmarket", name: "Bazaar", model: "building-market", cost: 1200000, income: 7500, on: ["desert"], unlock: { earned: 1000000, have: ["smelter", 1] } },
+      { id: "tower", name: "Watchtower", model: "building-tower", cost: 9000000, income: 36000, on: ["desert", "stone"], unlock: { earned: 8000000, have: ["dmarket", 1] } },
+      { id: "fort", name: "Desert Fort", model: "building-castle", cost: 80000000, income: 180000, on: ["desert"], unlock: { earned: 60000000, have: ["tower", 1] }, max: 1 },
+    ],
+    goal: "fort",
+  },
+  {
+    id: "highland", name: "Highland Isle", radius: 4, seed: 41, beach: 0.35,
+    sky: 0xc9d8f0, sea: 0x356fb0, start: 2000,
+    unlock: { island: "dune", have: "dmarket" },
+    terrain: { grass: 0.35, forest: 0.25, hill: 0.25, peak: 0.15 },
+    tiles: {
+      grass: { model: "grass" }, forest: { model: "grass-forest", clearTo: "lumber", clear: 1500 }, lumber: { model: "dirt-lumber" },
+      hill: { model: "stone-hill" }, peak: { model: "stone-mountain" }, sand: { model: "sand" },
+      water: { model: "water" }, waterDeco: { model: "water-rocks" },
+    },
+    buildings: [
+      { id: "cabin", name: "Log Cabin", model: "building-cabin", cost: 2000, income: 70, on: ["grass", "lumber"] },
+      { id: "watermill", name: "Watermill", model: "building-watermill", cost: 25000, income: 600, on: ["grass", "sand"], unlock: { earned: 20000 } },
+      { id: "hmine", name: "Deep Mine", model: "building-mine", cost: 250000, income: 4000, on: ["hill"], unlock: { earned: 200000, have: ["watermill", 1] } },
+      { id: "walls", name: "Stone Walls", model: "building-walls", cost: 2500000, income: 25000, on: ["grass", "lumber"], unlock: { earned: 2000000 } },
+      { id: "hwizard", name: "Sky Tower", model: "building-wizard-tower", cost: 25000000, income: 160000, on: ["hill", "grass"], unlock: { earned: 20000000, have: ["hmine", 2] } },
+      { id: "citadel", name: "Citadel", model: "building-castle", cost: 300000000, income: 900000, on: ["grass", "lumber", "hill"], unlock: { earned: 250000000, have: ["hwizard", 1] }, max: 1 },
+    ],
+    goal: "citadel",
   },
 ];

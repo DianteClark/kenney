@@ -7,7 +7,12 @@ const A = window.Arcade, DK = window.DomKit;
 const store = A.store("islands");
 A.requireOrientation("portrait");
 
-const ISL = window.ISLANDS[0];
+// which islands you may sail to: the first always, the rest once a building stands on the previous one
+const islandSave = (id) => store.get("isl." + id, null);
+const islandOpen = (isl) => !isl.unlock || !!(islandSave(isl.unlock.island) && Object.values(islandSave(isl.unlock.island).tiles || {}).some((t) => t.building === isl.unlock.have));
+const ISL = window.ISLANDS.find((i) => i.id === store.get("current", "meadow") && islandOpen(i)) || window.ISLANDS[0];
+// every finished island adds +25% income everywhere (trade routes)
+const BONUS = 1 + 0.25 * window.ISLANDS.filter((i) => (islandSave(i.id) || {}).done).length;
 const LEVELS = 5, UP_COST = 2.6, COPY_COST = 1.35, OFFLINE_RATE = 0.5, OFFLINE_CAP = 8 * 3600;
 const B = Object.fromEntries(ISL.buildings.map((b) => [b.id, b]));
 const fmt = (n) => {
@@ -82,7 +87,7 @@ function makeMap() {
   const roll = () => { let x = rng() * weights.reduce((a, [, w]) => a + w, 0); for (const [t, w] of weights) if ((x -= w) <= 0) return t; return weights[0][0]; };
   for (let q = -R; q <= R; q++) for (let r = -R; r <= R; r++) {
     const d = hexDist(q, r); if (d > R) continue;
-    let t = d === R ? (rng() < 0.12 ? "waterDeco" : "water") : d === R - 1 ? (rng() < (ISL.beach || 0.5) ? "sand" : roll()) : d <= 1 ? (d === 0 || rng() < 0.6 ? "grass" : roll()) : roll();
+    let t = d === R ? (rng() < 0.12 ? "waterDeco" : "water") : d === R - 1 ? (rng() < (ISL.beach || 0.5) ? "sand" : roll()) : d <= 1 ? (d === 0 || rng() < 0.6 ? Object.keys(ISL.terrain)[0] : roll()) : roll();
     map.set(key(q, r), { q, r, terrain: t, base: t, building: null, level: 0 });
   }
   return map;
@@ -101,7 +106,7 @@ function save() {
   S.tiles = tiles; S.last = Date.now();
   store.set(SAVE_KEY, S);
 }
-const income = () => { let s = 0; for (const t of map.values()) if (t.building) s += B[t.building].income * Math.pow(2, t.level - 1); return s; };
+const income = () => { let s = 0; for (const t of map.values()) if (t.building) s += B[t.building].income * Math.pow(2, t.level - 1); return s * BONUS; };
 const count = (id) => [...map.values()].filter((t) => t.building === id).length;
 const unlocked = (b) => !b.unlock || ((b.unlock.earned == null || S.earned >= b.unlock.earned) && (!b.unlock.have || count(b.unlock.have[0]) >= b.unlock.have[1]));
 const costOf = (b) => Math.round(b.cost * Math.pow(COPY_COST, count(b.id)));
@@ -149,7 +154,9 @@ const chipCoins = DK.el("div", "dk-chip"); chipCoins.style.cssText = "font-size:
 const chipRate = DK.el("div", "dk-chip"); chipRate.style.fontSize = "15px";
 const nameEl = DK.el("div"); nameEl.style.cssText = "font-family:KFuture,sans-serif;font-size:15px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3);padding-left:4px";
 nameEl.textContent = ISL.name;
-left.append(nameEl, chipCoins, chipRate);
+const sailBtn = DK.button("Islands", { small: true, color: "blue", icon: "menuGrid", onClick: () => openMap() });
+sailBtn.style.pointerEvents = "auto";
+left.append(nameEl, chipCoins, chipRate, sailBtn);
 hud.appendChild(left);
 const goalChip = DK.el("div", "dk-chip");
 goalChip.style.cssText = "position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;font-size:14px;width:max-content;max-width:90vw;text-align:center;line-height:1.3";
@@ -160,7 +167,7 @@ DK.layer.append(hud, goalChip);
 void titleChip;
 
 function nextGoal() {
-  if (S.done) return "Island complete! More islands are on the way";
+  if (S.done) { const nx = window.ISLANDS.find((i) => !(islandSave(i.id) || {}).done && i.id !== ISL.id); return nx ? `Island complete! Tap Islands to sail to ${nx.name}` : "Every island complete. You rule the archipelago!"; }
   const next = ISL.buildings.find((b) => !unlocked(b));
   if (!count(ISL.buildings[0].id)) return `Tap a grass tile to build a ${ISL.buildings[0].name}`;
   if (!next) return `Goal: build the ${B[ISL.goal].name} to complete the island`;
@@ -218,7 +225,7 @@ function openSheet(t) {
     r.append(tx, b); el.appendChild(r);
     return b;
   };
-  const tileName = { grass: "Grassland", forest: "Forest", hill: "Hills", stone: "Rocky ground", sand: "Beach", water: "Sea", waterDeco: "Sea" };
+  const tileName = { grass: "Grassland", forest: "Forest", hill: "Hills", stone: "Rocky ground", sand: "Beach", water: "Sea", waterDeco: "Sea", desert: "Desert", rocks: "Boulders", lumber: "Clearing", peak: "Mountain" };
   const render = () => {
     el.innerHTML = "";
     if (t.building) {
@@ -313,7 +320,7 @@ function announceUnlocks() {
 function completeIsland() {
   S.done = true;
   DK.sfx("complete", { volume: 0.9 });
-  A.trophies.report("islands", { type: "complete", island: ISL.id });
+  A.trophies.report("islands", { type: "complete", island: ISL.id, all: window.ISLANDS.every((i) => i.id === ISL.id || (islandSave(i.id) || {}).done) });
   setTimeout(() => DK.results({
     title: "Island complete!",
     stars: 3,
@@ -321,6 +328,25 @@ function completeIsland() {
     lines: [["Buildings", String([...map.values()].filter((x) => x.building).length)], ["Income", `${fmt(income())} / sec`], ["Total earned", fmt(S.earned)]],
     buttons: [{ label: "Keep building", color: "green", icon: "right", onClick: () => {} }],
   }), 900);
+}
+
+// ---------------------------------------------------------------- the archipelago
+function openMap() {
+  save(); closeSheet();
+  DK.modal((card, close) => {
+    card.appendChild(DK.el("h2", null, "Islands"));
+    if (BONUS > 1) { const b = DK.el("p"); b.style.cssText = "margin:0 0 6px;font:14px system-ui,sans-serif;color:#7dff9a"; b.textContent = `Trade routes: +${Math.round((BONUS - 1) * 100)}% income on every island`; card.appendChild(b); }
+    window.ISLANDS.forEach((isl) => {
+      const sv = islandSave(isl.id), open = islandOpen(isl), here = isl.id === ISL.id;
+      const r = DK.el("div"); r.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border-top:1px solid rgba(255,255,255,.1);text-align:left";
+      const req = isl.unlock ? `Build a ${(window.ISLANDS.find((i) => i.id === isl.unlock.island).buildings.find((b) => b.id === isl.unlock.have) || {}).name} on ${window.ISLANDS.find((i) => i.id === isl.unlock.island).name}` : "";
+      const tx = DK.el("div"); tx.innerHTML = `<div style="font-size:17px">${isl.name}${sv && sv.done ? " ★" : ""}</div><div style="font:12.5px system-ui,sans-serif;color:#c9cff5">${here ? "You are here" : open ? (sv ? `${fmt(sv.coins)} coins waiting` : "Uncharted – start fresh") : "Locked: " + req}</div>`;
+      const b = DK.button(here ? "Here" : open ? "Sail" : "Locked", { small: true, color: here ? "grey" : open ? "green" : "grey", sfx: open && !here ? "ui-confirm" : "ui-error",
+        onClick: () => { if (!open || here) return; store.set("current", isl.id); save(); A.trophies.report("islands", { type: "sail", island: isl.id }); close(); location.reload(); } });
+      r.append(tx, b); card.appendChild(r);
+    });
+    const btns = DK.el("div", "btns"); btns.appendChild(DK.button("Close", { color: "blue", icon: "cross", onClick: () => close() })); card.appendChild(btns);
+  });
 }
 
 // ---------------------------------------------------------------- treasure chests
