@@ -72,6 +72,8 @@
       ["kills", "Monster Hunter", "Defeat 30 monsters in one run", "silver", (e) => e.kills >= 30],
       ["gold", "Treasure Hoarder", "Carry 300 gold", "silver", (e) => e.gold >= 300],
       ["cyclops", "Giant Slayer", "Defeat a Cyclops", "gold", (e) => e.type === "kill" && e.kind === "cyclops"],
+      ["shop", "Window Shopper", "Buy something from the Wandering Merchant", "bronze", (e) => e.type === "shop"],
+      ["shopper", "Big Spender", "Buy 6 items from merchants in one run", "silver", (e) => e.type === "shop" && e.bought >= 6],
     ],
     platformer: [
       ["first", "First Steps", "Clear a level", "bronze", ev("clear")],

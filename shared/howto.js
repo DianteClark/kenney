@@ -29,8 +29,8 @@ window.ARCADE_HOWTO = {
   dungeon: { goal: "Dive as deep as you dare.", steps: [
     "Swipe, use the pad or tap a tile to walk.",
     "Bump into a monster to attack it. Each step is a turn.",
-    "Pick up potions, shields, swords and gold.",
-    "Find the stairs to go down. Every fifth floor has a boss."] },
+    "Find the stairs to go down. Every fifth floor has a guardian.",
+    "Collect gold and spend it at the Wandering Merchant on floors 4, 7, 10…"] },
   platformer: { goal: "Reach the flag in every level.", steps: [
     "Hold the left half of the screen to run, tap the right half to jump.",
     "Jump on enemies to stomp them. Spikes and water hurt.",

@@ -147,6 +147,8 @@
       Kit.music(this, "music", 0.4);
       Kit.fadeIn(this, 400);
       this.toast(this.run.depth % 5 === 0 ? `Floor ${this.run.depth} – a guardian lurks…` : `Floor ${this.run.depth}`);
+      this.shopUI = null;
+      if (this.run.depth > 1 && this.run.depth % 3 === 1) this.time.delayedCall(700, () => this.openShop());
     }
 
     // ---------------- Generation ----------------
@@ -392,7 +394,7 @@
       this.hpText.setText(`${r.hp} / ${r.maxHp}`);
       this.statText.setText(`LV ${r.lvl}   ATK ${r.atk}   DEF ${r.def}`);
       this.depthText.setText(`FLOOR ${r.depth}`);
-      this.goldText.setText(`GOLD ${r.gold}`);
+      this.goldText.setText(`GOLD ${r.gold - (r.spent || 0)}`);
       this.potionBtn.label.setText(String(r.potions));
       this.potionBtn.label.x = 22;
       this.potionBtn.setAlpha(r.potions ? 1 : 0.5);
@@ -434,7 +436,7 @@
       });
       this.input.on("pointerup", (p) => {
         const s = this.swipe; this.swipe = null;
-        if (!s || this.dead || this._leaving) return;
+        if (!s || this.dead || this._leaving || this.shopUI) return;
         if (p.upTime - s.t > 700) return; // a long press is not a tap
         const dx = p.x - s.x, dy = p.y - s.y;
         if (Math.hypot(dx, dy) > 36) { this.request(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")); return; }
@@ -491,7 +493,7 @@
     }
 
     request(dir) {
-      if (this.dead || this._leaving) return;
+      if (this.dead || this._leaving || this.shopUI) return;
       this.autoWalk = false; this.hideMarker();
       if (this.busy) { this.queue = [dir]; return; }
       this.queue = [dir];
@@ -674,6 +676,73 @@
       Kit.sfx(this, "drink", { volume: 0.8 });
       this.floatAt(this.player.x, this.player.y, "+" + heal, "#4cc26a");
       this.endTurn(150);
+    }
+
+    // ---------------- Wandering merchant (floors 4, 7, 10 …) ----------------
+    openShop() {
+      if (this.dead || this.shopUI) return;
+      const r = this.run, d = r.depth;
+      const price = (base) => base + Math.floor(d * 1.5);
+      const items = [
+        { id: "potion", name: "Potion", desc: "+1 potion", cost: price(8), max: 2, icon: 115 },
+        { id: "atk", name: "Whetstone", desc: "+1 attack", cost: price(18), max: 1, icon: 104 },
+        { id: "def", name: "Iron plates", desc: "+1 defence", cost: price(18), max: 1, icon: 102 },
+        { id: "hp", name: "Stew", desc: "+5 max HP, heal", cost: price(22), max: 1, icon: 114 },
+      ];
+      const bought = {};
+      Kit.sfx(this, "chest", { volume: 0.6 });
+      const ui = this.shopUI = this.add.container(0, 0).setDepth(2000);
+      Kit.fixToScreen(ui);
+      ui.add(this.add.rectangle(W / 2, H / 2, W * 2, H * 2, 0x07050a, 0.75).setInteractive());
+      const pw = Math.min(W - 60, 900), ph = Math.min(H - 60, 560);
+      const card = this.add.container(W / 2, H / 2);
+      card.add(Kit.panel(this, 0, 0, pw, ph));
+      card.add(this.add.image(-pw / 2 + 70, -ph / 2 + 66, "td", 111).setScale(5));
+      card.add(Kit.text(this, 0, -ph / 2 + 50, "Wandering Merchant", 36, "#ffcf4a"));
+      const goldT = Kit.text(this, 0, -ph / 2 + 96, "", 22, "#c9a98a");
+      card.add(goldT);
+      const cols = 2, cw = (pw - 80) / cols, rh = Math.min(120, (ph - 260) / 2);
+      const rows = items.map((it, i) => {
+        const x = -pw / 2 + 40 + cw * (i % cols) + cw / 2, y = -ph / 2 + 170 + Math.floor(i / cols) * (rh + 14) + rh / 2;
+        const row = this.add.container(x, y);
+        row.add(this.add.rectangle(0, 0, cw - 16, rh, 0x000000, 0.25).setStrokeStyle(2, 0xffffff, 0.08));
+        row.add(this.add.image(-cw / 2 + 50, 0, "td", it.icon).setScale(3.5));
+        row.add(Kit.text(this, -cw / 2 + 92, -16, it.name, 22, "#ffffff").setOrigin(0, 0.5));
+        row.add(Kit.text(this, -cw / 2 + 92, 16, it.desc, 16, "#c9a98a").setOrigin(0, 0.5));
+        const btn = Kit.button(this, cw / 2 - 62, 0, { label: String(it.cost), color: "yellow", w: 100, h: 60, size: 22, sfx: false, onClick: () => buy(it) });
+        row.add(btn); row.btn = btn; row.it = it;
+        card.add(row);
+        return row;
+      });
+      const leave = Kit.button(this, 0, ph / 2 - 60, { label: "Continue", color: "green", icon: "right", w: 300, h: 80, size: 26, onClick: () => this.closeShop() });
+      card.add(leave);
+      ui.add(card);
+      Kit.popIn(this, card);
+      const paint = () => {
+        const have = r.gold - (r.spent || 0);
+        goldT.setText(`You have ${have} gold`);
+        rows.forEach((row) => { const sold = (bought[row.it.id] || 0) >= row.it.max; row.btn.setAlpha(sold || have < row.it.cost ? 0.4 : 1); row.btn.label.setText(sold ? "Sold" : String(row.it.cost)); });
+      };
+      const buy = (it) => {
+        const have = r.gold - (r.spent || 0);
+        if ((bought[it.id] || 0) >= it.max || have < it.cost) { Kit.sfx(this, "ui-error"); return; }
+        bought[it.id] = (bought[it.id] || 0) + 1;
+        r.spent = (r.spent || 0) + it.cost;
+        if (it.id === "potion") r.potions++;
+        if (it.id === "atk") r.atk++;
+        if (it.id === "def") r.def++;
+        if (it.id === "hp") { r.maxHp += 5; r.hp = r.maxHp; }
+        r.bought = (r.bought || 0) + 1;
+        Kit.sfx(this, "coin", { volume: 0.7 });
+        Arcade.trophies.report("dungeon", { type: "shop", bought: r.bought, depth: d });
+        this.refreshHud(); paint();
+      };
+      paint();
+    }
+
+    closeShop() {
+      const ui = this.shopUI; if (!ui) return;
+      this.tweens.add({ targets: ui, alpha: 0, duration: 180, onComplete: () => { ui.destroy(); this.shopUI = null; } });
     }
 
     descend() {
