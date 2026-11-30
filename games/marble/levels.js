@@ -23,20 +23,36 @@
     const rng = mulberry(9001 + index * 7919);
     const size = [[3, 4], [4, 4], [4, 5], [5, 5], [5, 6], [6, 6]][Math.min(5, Math.floor(index / 5))];
     const [R, C] = size;
-    const minLen = Math.min(R * C - 2, 4 + index);
+    const CROSS = index >= 30; // second half: the track loops over itself through fixed crossings
+    const minLen = CROSS ? 16 + Math.floor((index - 30) / 3) : Math.min(R * C - 2, 4 + index);
     for (let attempt = 0; attempt < 400; attempt++) {
       // start on the top edge pointing down into the board; walk until we can end at a goal cell
       const sc = Math.floor(rng() * C);
       const path = [[0, sc]];
       const seen = new Set(["0," + sc]);
       let ok = true;
+      const crossed = new Set();
       while (path.length < minLen + Math.floor(rng() * 4)) {
         const [r, c] = path[path.length - 1];
         const opts = [0, 1, 2, 3].map((d) => [r + DR[d], c + DC[d]]).filter(([nr, nc]) => nr >= 0 && nc >= 0 && nr < R && nc < C && !seen.has(nr + "," + nc) && !(nr === 0 && path.length === 1 && nc !== c));
+        if (CROSS && path.length > 2) {
+          // cross straight over an earlier straight piece that runs the other way
+          for (let d = 0; d < 4; d++) {
+            const nr = r + DR[d], nc = c + DC[d], br = nr + DR[d], bc = nc + DC[d], key = nr + "," + nc;
+            if (!seen.has(key) || crossed.has(key) || br < 0 || bc < 0 || br >= R || bc >= C || seen.has(br + "," + bc)) continue;
+            const k = path.findIndex(([pr, pc]) => pr === nr && pc === nc);
+            if (k <= 0 || k >= path.length - 1) continue;
+            const a = path[k - 1], b = path[k + 1];
+            const straightV = a[1] === b[1] && a[1] === nc, straightH = a[0] === b[0] && a[0] === nr;
+            if ((d % 2 === 0 && straightH) || (d % 2 === 1 && straightV)) opts.push([nr, nc, br, bc]);
+          }
+        }
         if (!opts.length) { ok = false; break; }
         const nx = opts[Math.floor(rng() * opts.length)];
-        path.push(nx); seen.add(nx[0] + "," + nx[1]);
+        if (nx.length === 4) { path.push([nx[0], nx[1]]); crossed.add(nx[0] + "," + nx[1]); path.push([nx[2], nx[3]]); seen.add(nx[2] + "," + nx[3]); }
+        else { path.push(nx); seen.add(nx[0] + "," + nx[1]); }
       }
+      if (CROSS && !crossed.size) continue;
       if (!ok || path.length < 3) continue;
       // build the solved board
       const grid = Array.from({ length: R }, () => Array.from({ length: C }, () => null));
@@ -47,6 +63,7 @@
         if (i === 0) { grid[r][c] = { type: "start", rot: dirTo(cell, path[1]), solved: dirTo(cell, path[1]), fixed: true, onPath: true }; return; }
         const inD = dirTo(cell, path[i - 1]);
         if (i === path.length - 1) { grid[r][c] = { type: "goal", rot: inD, solved: inD, fixed: true, onPath: true }; return; }
+        if (CROSS && crossed.has(r + "," + c)) { grid[r][c] = { type: "cross", rot: 0, solved: 0, fixed: true, onPath: true, crossing: true }; return; }
         const outD = dirTo(cell, path[i + 1]);
         const type = (inD + 2) % 4 === outD ? "straight" : "corner";
         const rot = fit(type, inD, outD);
@@ -105,7 +122,7 @@
     return { cells, done: false };
   }
 
-  const api = { generate, trace, opens, DR, DC, COUNT: 30 };
+  const api = { generate, trace, opens, DR, DC, COUNT: 60 };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.MarbleLevels = api;
 })(typeof window !== "undefined" ? window : globalThis);

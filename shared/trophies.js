@@ -206,9 +206,11 @@
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],
       ["ten", "Track Builder", "Finish 10 runs", "bronze", (e) => e.cleared >= 10],
       ["twenty", "Marble Maestro", "Finish 20 runs", "silver", (e) => e.cleared >= 20],
-      ["all", "Grand Run", "Finish all 30 runs", "gold", (e) => e.cleared >= 30],
+      ["all", "Grand Run", "Finish all 60 runs", "gold", (e) => e.cleared >= 60],
       ["stars10", "Shiny", "3 stars on 10 runs", "silver", (e) => e.three >= 10],
-      ["stars", "Flawless Flow", "3 stars on every run", "gold", (e) => e.three >= 30],
+      ["stars", "Flawless Flow", "3 stars on every run", "gold", (e) => e.three >= 60],
+      ["cross", "Crossroads", "Finish your first run with a crossing (run 31)", "bronze", (e) => e.type === "win" && e.cleared >= 31],
+      ["half", "Halfway Home", "Finish 30 runs", "silver", (e) => e.cleared >= 30],
     ],
   };
 

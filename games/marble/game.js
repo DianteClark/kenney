@@ -260,6 +260,8 @@ function showTitle() {
   const cr = DK.el("div", "dk-corner r"); cr.append(DK.toggle("sound"), DK.toggle("music"));
   titleEl.append(cl, cr);
   document.body.appendChild(titleEl);
+  const cur = grid.children[next];
+  if (cur) requestAnimationFrame(() => { grid.scrollTop = Math.max(0, cur.offsetTop - grid.clientHeight / 2); });
   if (!L) buildLevel(Math.min(next, M.COUNT - 1));
 }
 
@@ -269,7 +271,7 @@ function startLevel(i) {
   state = "play";
   marble.scale.setScalar(1);
   DK.layer.append(hud, bottom);
-  if (i < 2) { tip.textContent = "Tap a piece to spin it · connect the start to the hole"; tip.style.opacity = 1; DK.layer.appendChild(tip); setTimeout(() => { tip.style.opacity = 0; }, 4500); }
+  if (i < 2 || i === 30) { tip.textContent = i === 30 ? "New: crossings! The marble rolls straight over them" : "Tap a piece to spin it · connect the start to the hole"; tip.style.opacity = 1; DK.layer.appendChild(tip); setTimeout(() => { tip.style.opacity = 0; }, 4500); }
   DK.music("music", 0.35);
 }
 function leave() { hud.remove(); bottom.remove(); tip.remove(); }
