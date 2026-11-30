@@ -97,6 +97,8 @@
       ["ace", "Hole in One!", "Sink a hole in one", "silver", and(ev("hole"), (e) => e.strokes === 1)],
       ["birdie", "Birdie Watcher", "Score a birdie or better", "bronze", and(ev("hole"), (e) => e.strokes < e.par)],
       ["rounds", "Club Member", "Play 10 rounds", "silver", (e, s) => s.get("rounds", 0) >= 10],
+      ["back9", "Back Nine", "Finish a round on the Back Nine", "bronze", (e) => e.type === "round" && e.course === "back"],
+      ["full18", "The Full Eighteen", "Finish all 18 holes at or under par", "gold", (e) => e.type === "round" && e.course === "full" && e.diff <= 0],
     ],
     towerdefense: [
       ["first", "Holding the Line", "Win a map", "bronze", and(ev("over"), (e) => e.win)],

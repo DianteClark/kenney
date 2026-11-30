@@ -18,7 +18,22 @@ const HOLES = [
   { par: 4, tiles: [[0, 3, "end", 0], [0, 2, "straight", 0], [0, 1, "straight", 0], [0, 0, "corner", 2], [1, 0, "straight", 1], [2, 0, "corner", 1], [2, 1, "straight", 0], [2, 2, "obstacle-block", 0], [2, 3, "hole-round", 0]] },
   { par: 3, tiles: [[0, 0, "end", 3], [1, 0, "straight", 1], [2, 0, "obstacle-block", 1], [3, 0, "straight", 1], [4, 0, "narrow-block", 1], [5, 0, "gap", 1], [6, 0, "hole-round", 1]] },
   { par: 4, tiles: [[0, 5, "end", 0], [0, 4, "straight", 0], [0, 3, "round-corner-a", 2], [1, 3, "straight", 1], [2, 3, "gap", 1], [3, 3, "round-corner-a", 0], [3, 2, "straight", 0], [3, 1, "obstacle-block", 0], [3, 0, "hole-round", 2]] },
+  // ---- back nine ----
+  {par: 3, tiles: [[0, 3, "end", 3], [1, 3, "straight", 1], [2, 3, "obstacle-diamond", 1], [3, 3, "round-corner-a", 0], [3, 2, "straight", 0], [3, 1, "narrow-round", 0], [3, 0, "hole-round", 2]]},
+  {par: 4, tiles: [[3, 4, "end", 0], [3, 3, "gap", 0], [3, 2, "corner", 1], [2, 2, "obstacle-block", 1], [1, 2, "straight", 1], [0, 2, "corner", 3], [0, 1, "narrow-block", 0], [0, 0, "hole-round", 2]]},
+  {par: 3, tiles: [[0, 7, "end", 0], [0, 6, "narrow-block", 0], [0, 5, "straight", 0], [0, 4, "obstacle-diamond", 0], [0, 3, "straight", 0], [0, 2, "castle", 0], [0, 1, "straight", 0], [0, 0, "hole-square", 2]]},
+  {par: 4, tiles: [[0, 0, "end", 3], [1, 0, "obstacle-block", 1], [2, 0, "round-corner-a", 1], [2, 1, "straight", 0], [2, 2, "round-corner-a", 3], [3, 2, "straight", 1], [4, 2, "round-corner-a", 0], [4, 1, "narrow-round", 0], [4, 0, "hole-round", 2]]},
+  {par: 5, tiles: [[0, 6, "end", 0], [0, 5, "obstacle-diamond", 0], [0, 4, "corner", 2], [1, 4, "straight", 1], [2, 4, "corner", 0], [2, 3, "straight", 0], [2, 2, "corner", 1], [1, 2, "obstacle-block", 1], [0, 2, "corner", 3], [0, 1, "straight", 0], [0, 0, "hole-round", 2]]},
+  {par: 2, tiles: [[0, 0, "end", 3], [1, 0, "straight", 1], [2, 0, "split", 1], [3, 0, "straight", 1], [4, 0, "narrow-round", 1], [5, 0, "hole-square", 1]]},
+  {par: 4, tiles: [[2, 3, "end", 0], [2, 2, "straight", 0], [2, 1, "obstacle-diamond", 0], [2, 0, "round-corner-a", 1], [1, 0, "straight", 1], [0, 0, "round-corner-a", 2], [0, 1, "gap", 0], [0, 2, "straight", 0], [0, 3, "hole-round", 0]]},
+  {par: 5, tiles: [[0, 2, "end", 3], [1, 2, "narrow-block", 1], [2, 2, "corner", 0], [2, 1, "straight", 0], [2, 0, "corner", 2], [3, 0, "obstacle-diamond", 1], [4, 0, "corner", 1], [4, 1, "straight", 0], [4, 2, "corner", 3], [5, 2, "straight", 1], [6, 2, "hole-round", 1]]},
+  {par: 5, tiles: [[0, 4, "end", 0], [0, 3, "straight", 0], [0, 2, "gap", 0], [0, 1, "straight", 0], [0, 0, "round-corner-a", 2], [1, 0, "obstacle-block", 1], [2, 0, "split", 1], [3, 0, "straight", 1], [4, 0, "round-corner-a", 1], [4, 1, "straight", 0], [4, 2, "obstacle-diamond", 0], [4, 3, "straight", 0], [4, 4, "hole-square", 0]]},
 ];
+const COURSES = {
+  front: { name: "Front Nine", holes: [0, 1, 2, 3, 4, 5, 6, 7, 8], best: "best" },
+  back: { name: "Back Nine", holes: [9, 10, 11, 12, 13, 14, 15, 16, 17], best: "bestBack" },
+  full: { name: "Full 18", holes: [...Array(18).keys()], best: "bestFull" },
+};
 const TILE_TYPES = [...new Set(HOLES.flatMap((h) => h.tiles.map((t) => t[2])))];
 const DECOR = ["tree_default", "tree_oak", "tree_pineRoundA", "tree_fat", "plant_bush", "plant_bushLarge", "flower_redA", "flower_yellowA", "flower_purpleA", "rock_smallA", "rock_largeA", "mushroom_red"];
 const BALLS = ["ball-red", "ball-blue", "ball-green"];
@@ -78,7 +93,7 @@ async function loadAll() {
 }
 
 // ---------------------------------------------------------------- game state
-const game = { hole: null, index: 0, strokes: 0, scores: [], state: "title", ball: null, vel: new THREE.Vector2(), pos: new THREE.Vector2(), lastRest: new THREE.Vector2() };
+const game = { hole: null, course: null, k: 0, index: 0, strokes: 0, scores: [], state: "title", ball: null, vel: new THREE.Vector2(), pos: new THREE.Vector2(), lastRest: new THREE.Vector2() };
 let holeGroup = null, flag = null, windmills = [];
 
 function tileAt(ix, iz) { return game.tileMap.get(ix + "," + iz); }
@@ -347,7 +362,7 @@ function scoreName(diff, strokes) {
 function finishHole(pickedUp) {
   game.state = "busy";
   const diff = game.strokes - game.hole.par;
-  game.scores[game.index] = game.strokes;
+  game.scores[game.k] = game.strokes;
   if (!pickedUp) A.trophies.report("minigolf", { type: "hole", strokes: game.strokes, par: game.hole.par });
   if (!pickedUp) {
     DK.sfx("sink", { volume: 0.8 });
@@ -355,34 +370,35 @@ function finishHole(pickedUp) {
   }
   updateHud();
   setTimeout(() => {
-    if (game.index + 1 < HOLES.length) { game.state = "play"; buildHole(game.index + 1); DK.toast(`Hole ${game.index + 1}`, `Par ${game.hole.par}`); }
+    if (game.k + 1 < game.course.holes.length) { game.k++; game.state = "play"; buildHole(game.course.holes[game.k]); DK.toast(`Hole ${game.index + 1}`, `Par ${game.hole.par}`); }
     else endRound();
   }, 2100);
 }
 
 function totals() {
   const strokes = game.scores.reduce((a, b) => a + (b || 0), 0);
-  const par = HOLES.slice(0, game.scores.length).reduce((a, h) => a + h.par, 0);
+  const par = (game.course || COURSES.front).holes.slice(0, game.scores.length).reduce((a, i) => a + HOLES[i].par, 0);
   return { strokes, par, diff: strokes - par };
 }
 
 function endRound() {
   game.state = "over";
   const { strokes, diff } = totals();
-  const newBest = store.best("best", strokes, true);
+  const c = game.course;
+  const newBest = store.best(c.best, strokes, true);
   store.set("rounds", store.get("rounds", 0) + 1);
-  A.trophies.report("minigolf", { type: "round", strokes, diff });
+  A.trophies.report("minigolf", { type: "round", strokes: c.id === "front" ? strokes : 999, diff, course: c.id });
   DK.sfx("round", { volume: 0.8 });
   const stars = diff <= -3 ? 3 : diff <= 0 ? 2 : diff <= 4 ? 1 : 0;
-  const best = store.get("best", strokes);
+  const best = store.get(c.best, strokes);
   DK.results({
-    title: "Round Complete",
+    title: c.name + " Complete",
     stars,
     badge: newBest ? "New best round!" : null,
-    lines: [["Strokes", strokes], ["Par", HOLES.reduce((a, h) => a + h.par, 0)], ["Score", diff === 0 ? "Even" : diff > 0 ? `+${diff}` : `${diff}`], ["Best round", best]],
+    lines: [["Strokes", strokes], ["Par", c.holes.reduce((a, i) => a + HOLES[i].par, 0)], ["Score", diff === 0 ? "Even" : diff > 0 ? `+${diff}` : `${diff}`], ["Best round", best]],
     buttons: [
-      { label: "Play again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => startRound() },
-      { label: "Arcade", color: "blue", icon: "home", onClick: () => A.home() },
+      { label: "Play again", color: "green", icon: "return", sfx: "ui-confirm", onClick: () => startRound(c.id) },
+      { label: "Courses", color: "blue", icon: "menuGrid", onClick: () => { DK.layer.querySelectorAll(".dk-hud").forEach((e) => e.remove()); powerBar.remove(); hint.remove(); showTitle(); } },
     ],
   });
 }
@@ -401,7 +417,8 @@ hint.style.cssText = "position:fixed;left:50%;bottom:max(40px,env(safe-area-inse
 hint.textContent = "Drag back from anywhere, then release to putt";
 function updateHud() {
   if (!game.hole) return;
-  chipHole.innerHTML = `HOLE <b>${game.index + 1}</b>/9 · PAR ${game.hole.par}`;
+  const c = game.course || Object.assign({ id: "front" }, COURSES.front);
+  chipHole.innerHTML = `HOLE <b>${game.index + 1}</b>${c.id === "back" ? "" : "/" + c.holes.length} · PAR ${game.hole.par}`;
   chipStrokes.innerHTML = `STROKES <b>${game.strokes}</b>`;
   const t = totals();
   chipTotal.innerHTML = `TOTAL <b>${t.diff === 0 ? "E" : t.diff > 0 ? "+" + t.diff : t.diff}</b>`;
@@ -412,8 +429,7 @@ let titleEl = null;
 function showTitle() {
   game.state = "title";
   titleEl = DK.el("div", "dk-title");
-  const best = store.get("best", null);
-  titleEl.innerHTML = `<h1>PUTT PUTT</h1><p>9 holes of mini golf${best ? ` · Best round: ${best}` : ""}</p>`;
+  titleEl.innerHTML = `<h1>PUTT PUTT</h1><p>Eighteen holes of mini golf</p>`;
   const balls = DK.el("div"); balls.style.cssText = "display:flex;gap:10px;margin:6px 0";
   ["Red", "Blue", "Green"].forEach((n, i) => {
     const b = DK.button(n + " ball", { color: store.get("ball", 0) === i ? "yellow" : "grey", sfx: "ui-select", onClick: () => {
@@ -423,7 +439,18 @@ function showTitle() {
     balls.appendChild(b);
   });
   titleEl.appendChild(balls);
-  titleEl.appendChild(DK.button("Tee off", { color: "green", icon: "right", sfx: "ui-confirm", onClick: () => startRound() }));
+  const courses = DK.el("div"); courses.style.cssText = "display:flex;gap:10px;flex-wrap:wrap;justify-content:center";
+  Object.entries(COURSES).forEach(([id, c], k) => {
+    const best = store.get(c.best, null);
+    const par = c.holes.reduce((a, i) => a + HOLES[i].par, 0);
+    const b = DK.button(c.name, { color: ["green", "blue", "yellow"][k], sfx: "ui-confirm", onClick: () => startRound(id) });
+    b.style.flexDirection = "column"; b.style.lineHeight = "1.1";
+    const sub = DK.el("small"); sub.style.cssText = "display:block;font-size:12px;opacity:.85;margin-top:3px;letter-spacing:.5px";
+    sub.textContent = best ? `Par ${par} · Best ${best}` : `Par ${par}`;
+    b.appendChild(sub);
+    courses.appendChild(b);
+  });
+  titleEl.appendChild(courses);
   const howto = DK.el("p"); howto.textContent = "Drag back to aim · release to putt"; howto.style.fontSize = "15px"; titleEl.appendChild(howto);
   const cl = DK.el("div", "dk-corner l"); cl.appendChild(DK.button("", { square: true, icon: "home", sfx: "ui-back", onClick: () => A.home() }));
   const cr = DK.el("div", "dk-corner r"); cr.append(DK.toggle("sound"), DK.toggle("music"));
@@ -431,13 +458,15 @@ function showTitle() {
   document.body.appendChild(titleEl);
 }
 
-function startRound() {
+function startRound(courseId) {
   if (titleEl) { titleEl.remove(); titleEl = null; }
-  game.scores = [];
+  courseId = courseId || (game.course && game.course.id) || "front";
+  game.course = Object.assign({ id: courseId }, COURSES[courseId]);
+  game.scores = []; game.k = 0;
   game.state = "play";
   DK.layer.append(hud, powerBar, hint);
-  buildHole(0);
-  DK.toast("Hole 1", "Par " + HOLES[0].par);
+  buildHole(game.course.holes[0]);
+  DK.toast(`Hole ${game.index + 1}`, "Par " + game.hole.par);
   setTimeout(() => { hint.style.opacity = 0; }, 6000);
 }
 
