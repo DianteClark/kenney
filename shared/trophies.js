@@ -148,8 +148,10 @@
       ["rainbow", "Over the Rainbow", "Make a rainbow gem", "bronze", (e) => e.rainbows >= 1],
       ["combo", "Chain Gang", "Set off a 5-step cascade", "silver", (e) => e.combo >= 5],
       ["big", "Gem Hoard", "Score 30,000 in a level", "silver", (e) => e.type === "win" && e.score >= 30000],
-      ["all", "Crown Jewels", "Clear all 24 levels", "gold", (e, s) => s.get("cleared", 0) >= 24],
-      ["stars", "Flawless", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 24 && Object.values(l).every((v) => v >= 3); }],
+      ["all", "Crown Jewels", "Clear all 36 levels", "gold", (e, s) => s.get("cleared", 0) >= 36],
+      ["stars", "Flawless", "3 stars on every level", "gold", (e, s) => { const l = s.get("levels", {}); return Object.keys(l).length >= 36 && Object.values(l).every((v) => v >= 3); }],
+      ["ice", "Icebreaker", "Clear an ice level", "bronze", (e) => e.type === "win" && e.goal === "ice"],
+      ["frozen", "Deep Freeze", "Clear all 12 Frozen Caves levels", "silver", (e, s) => { const l = s.get("levels", {}); let n = 0; for (let i = 24; i < 36; i++) if (l[i]) n++; return n >= 12; }],
     ],
     ski: [
       ["k1", "Fresh Powder", "Ski 1,000 m", "bronze", (e) => e.meters >= 1000],

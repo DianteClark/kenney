@@ -29,6 +29,19 @@
     { moves: 26, colors: 6, goal: { type: "score", target: 10500 }, mask: ["........", "#......#", "##....##", "###..###", "###..###", "##....##", "#......#", "........"], stars: [10500, 14000] },
     { moves: 28, colors: 6, goal: { type: "collect", items: [[0, 24], [1, 24], [3, 24], [4, 24]] }, stars: [18000, 24000] },
     { moves: 48, colors: 6, goal: { type: "jelly" }, mask: ["jjjjjjjj", "jJJJJJJj", "jJ####Jj", "jJ#..#Jj", "jJ#..#Jj", "jJ####Jj", "jJJJJJJj", "jjjjjjjj"], stars: [15500, 19500] },
+    // ---- Frozen Caves: ice locks a gem in place until it's matched ----
+    { moves: 20, colors: 5, goal: { type: "ice" }, mask: ["........", "........", "........", "iiiiiiii", "........", "........", "........", "........"], stars: [16000, 21500] },
+    { moves: 22, colors: 5, goal: { type: "collect", items: [[2, 20], [4, 20]] }, mask: ["ii....ii", "i......i", "........", "........", "........", "........", "i......i", "ii....ii"], stars: [15000, 23000] },
+    { moves: 26, colors: 5, goal: { type: "ice" }, mask: ["........", "........", ".i.i.i.i", "i.i.i.i.", ".i.i.i.i", "i.i.i.i.", "........", "........"], stars: [25500, 33500] },
+    { moves: 22, colors: 6, goal: { type: "score", target: 7000 }, mask: ["........", ".iiiiii.", ".i....i.", ".i....i.", ".i....i.", ".i....i.", ".iiiiii.", "........"], stars: [10000, 14000] },
+    { moves: 28, colors: 5, goal: { type: "ice" }, mask: ["........", "........", "..IIII..", "..IIII..", "..IIII..", "..IIII..", "........", "........"], stars: [23500, 38500] },
+    { moves: 32, colors: 5, goal: { type: "jelly" }, mask: ["jjjjjjjj", "jjjjjjjj", "........", "..iiii..", "..iiii..", "........", "jjjjjjjj", "jjjjjjjj"], stars: [27000, 41000] },
+    { moves: 24, colors: 6, goal: { type: "collect", items: [[0, 18], [3, 18], [5, 18]] }, mask: ["i......i", ".i....i.", "..i..i..", "...ii...", "...ii...", "..i..i..", ".i....i.", "i......i"], stars: [13000, 18000] },
+    { moves: 34, colors: 5, goal: { type: "ice" }, mask: ["........", "........", "........", "........", "........", "iiiiiiii", "iiiiiiii", "iiiiiiii"], stars: [30000, 40000] },
+    { moves: 30, colors: 6, goal: { type: "score", target: 10000 }, mask: ["##....##", "#......#", "..iiii..", "..i##i..", "..i##i..", "..iiii..", "#......#", "##....##"], stars: [11000, 16000] },
+    { moves: 32, colors: 5, goal: { type: "ice" }, mask: ["i......i", "........", "..i..i..", "...II...", "...II...", "..i..i..", "........", "i......i"], stars: [24000, 37500] },
+    { moves: 30, colors: 6, goal: { type: "collect", items: [[1, 22], [2, 22], [4, 22], [5, 22]] }, mask: ["........", "iiiiiiii", "........", "........", "........", "........", "iiiiiiii", "........"], stars: [15500, 21500] },
+    { moves: 44, colors: 5, goal: { type: "ice" }, mask: ["iiiiiiii", "i......i", "i.IIII.i", "i.I..I.i", "i.I..I.i", "i.IIII.i", "i......i", "iiiiiiii"], stars: [38500, 52000] },
   ];
   void FULL;
   if (typeof module !== "undefined" && module.exports) module.exports = L;

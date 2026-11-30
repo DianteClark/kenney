@@ -20,6 +20,7 @@ function play(L, seed) {
         s += run.cells.length * run.cells.length;
         if (L.goal.type === "collect" && L.goal.items.some(([c]) => c === run.color)) s += 10;
         if (L.goal.type === "jelly") s += run.cells.reduce((n, [r, c]) => n + e.jelly[r][c] * 14, 0);
+        if (e.ice) s += run.cells.reduce((n, [r, c]) => n + e.ice[r][c] * (L.goal.type === "ice" ? 16 : 5), 0);
         s += (8 - run.cells[0][0]) * 0.3; // prefer lower matches (more cascades)
       }
       e.grid[a[0]][a[1]] = ga; e.grid[b[0]][b[1]] = gb;

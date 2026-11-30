@@ -65,7 +65,7 @@ window.ARCADE_HOWTO = {
     "Swap two neighbouring gems to make a line of three.",
     "Four in a row makes a line blaster. An L or T makes a bomb.",
     "Five in a row makes a rainbow gem.",
-    "Ice and stone blockers break when you match next to them."] },
+    "Ice locks a gem in place. Match that gem to crack the ice."] },
   ski: { goal: "Ski as far as you can.", steps: [
     "Hold the left or right side to carve.",
     "Ski through gates to build your combo.",

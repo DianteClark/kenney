@@ -36,7 +36,7 @@ window.ARCADE_GAMES = [
   { id: "topple", title: "Topple", tagline: "Slingshot physics. Smash wood, glass, stone and metal forts to knock out every alien.",
     orientation: "landscape", genre: "Puzzle", color: "#cfe9ff", best: { key: "cleared", label: "Levels cleared" },
     packs: ["Physics Assets", "Explosion Pack", "Impact Sounds", "Foley Sounds", "Sci-Fi Sounds", "Interface Sounds", "Music Jingles", "Music Loops"] },
-  { id: "gems", title: "Gem Drop", tagline: "Match-3 across 24 levels. Line blasts, bombs and rainbow gems.",
+  { id: "gems", title: "Gem Drop", tagline: "Match-3 across 36 levels. Line blasts, bombs, rainbow gems and ice.",
     orientation: "portrait", genre: "Puzzle", color: "#3b2a6e", best: { key: "cleared", label: "Levels cleared" },
     packs: ["Puzzle Pack 2", "Puzzle Pack 1", "Interface Sounds", "Digital Audio", "Sci-Fi Sounds", "Music Jingles", "Music Loops"] },
   { id: "ski", title: "Slope Rush", tagline: "Carve through gates, hit the ramps and outrun the yeti.",

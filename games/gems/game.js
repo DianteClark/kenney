@@ -80,7 +80,7 @@
           c.add(Kit.text(this, 0, -18, String(i + 1), 52, "#ffffff"));
           const st = prog[i] || 0;
           for (let s = 0; s < 3; s++) c.add(this.add.image((s - 1) * 36, 42, "icon-star").setScale(0.34).setTint(s < st ? 0xffcf4a : 0x6a6496));
-          const icon = { score: "icon-trophy", collect: "icon-target", jelly: "icon-menuGrid" }[L.goal.type];
+          const icon = { score: "icon-trophy", collect: "icon-target", jelly: "icon-menuGrid", ice: "icon-locked" }[L.goal.type];
           c.add(this.add.image(cell / 2 - 22, -cell / 2 + 22, icon).setScale(0.28).setAlpha(0.6));
           const z = this.add.zone(0, 0, cell, cell); c.add(z);
           Kit.tappable(this, z, c, () => Kit.go(this, "Play", { index: i }), "ui-confirm");
@@ -119,7 +119,8 @@
       this.layout();
       this.board = this.add.container(this.bx, this.by);
       this.cellsLayer = this.add.container(0, 0); this.gemsLayer = this.add.container(0, 0); this.fxLayer = this.add.container(0, 0);
-      this.board.add([this.cellsLayer, this.gemsLayer, this.fxLayer]);
+      this.iceLayer = this.add.container(0, 0);
+      this.board.add([this.cellsLayer, this.gemsLayer, this.iceLayer, this.fxLayer]);
       // mask so new gems slide in from behind the top edge
       const mg = this.make.graphics({}, false).fillStyle(0xffffff).fillRect(this.bx - 6, this.by - 6, this.cs * N + 12, this.cs * N + 12);
       this.gemsLayer.setMask(mg.createGeometryMask());
@@ -175,6 +176,50 @@
         }
       }
       this.paintJelly(e.jelly);
+      this.makeIceTexture();
+      this.iceLayer.removeAll(true);
+      this.iceImgs = [];
+      for (let r = 0; r < N; r++) { this.iceImgs.push([]); for (let c = 0; c < N; c++) {
+        if (!e.mask[r][c]) { this.iceImgs[r].push(null); continue; }
+        const im = this.add.image(this.cx(c), this.cy(r), "ice").setDisplaySize(this.cs - 2, this.cs - 2).setVisible(false);
+        this.iceLayer.add(im); this.iceImgs[r].push(im);
+      } }
+      this.paintIce(e.ice);
+    }
+
+    makeIceTexture() {
+      if (this.textures.exists("ice")) return;
+      const g = this.make.graphics({ add: false });
+      g.fillStyle(0xbfeaff, 0.42).fillRoundedRect(2, 2, 124, 124, 18);
+      g.lineStyle(5, 0xffffff, 0.85).strokeRoundedRect(4, 4, 120, 120, 16);
+      g.fillStyle(0xffffff, 0.55).fillTriangle(16, 40, 40, 16, 50, 16).fillTriangle(16, 40, 16, 56, 50, 16);
+      g.fillStyle(0xffffff, 0.35).fillTriangle(84, 112, 112, 84, 112, 100);
+      g.generateTexture("ice", 128, 128);
+      g.clear();
+      g.fillStyle(0x8fd3ff, 0.55).fillRoundedRect(2, 2, 124, 124, 18);
+      g.lineStyle(7, 0xffffff, 0.95).strokeRoundedRect(4, 4, 120, 120, 16);
+      g.lineStyle(3, 0xffffff, 0.7).beginPath(); g.moveTo(30, 98); g.lineTo(64, 64); g.lineTo(98, 30); g.moveTo(64, 64); g.lineTo(96, 80); g.strokePath();
+      g.fillStyle(0xffffff, 0.6).fillTriangle(16, 40, 40, 16, 50, 16).fillTriangle(16, 40, 16, 56, 50, 16);
+      g.generateTexture("ice2", 128, 128);
+      g.destroy();
+    }
+
+    paintIce(ice) {
+      if (!ice || !this.iceImgs) return;
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        const im = this.iceImgs[r][c]; if (!im) continue;
+        const v = ice[r][c], was = im.visible ? (im.texture.key === "ice2" ? 2 : 1) : 0;
+        if (v > 0) im.setTexture(v > 1 ? "ice2" : "ice").setDisplaySize(this.cs - 2, this.cs - 2).setVisible(true).setAlpha(1);
+        if (v < was) {
+          Kit.sfx(this, "nope", { volume: 0.35, rate: 1.8 });
+          for (let k = 0; k < 5; k++) {
+            const sh = this.add.image(im.x, im.y, "ice").setDisplaySize(this.cs * 0.25, this.cs * 0.25).setAlpha(0.9);
+            this.fxLayer.add(sh);
+            this.tweens.add({ targets: sh, x: im.x + Phaser.Math.Between(-60, 60), y: im.y + Phaser.Math.Between(-60, 30), angle: Phaser.Math.Between(-180, 180), alpha: 0, duration: 380, onComplete: () => sh.destroy() });
+          }
+          if (v === 0) im.setVisible(false);
+        }
+      }
     }
 
     paintJelly(jelly) {
@@ -267,6 +312,11 @@
         box.add(this.add.image(0, -6, "icon-trophy").setScale(0.6));
         const t = Kit.text(this, 0, 46, "", 24, "#ffffff"); box.add(t);
         this.goalParts.push({ text: t });
+      } else if (g.type === "ice") {
+        this.makeIceTexture();
+        box.add(this.add.image(0, -8, "ice2").setDisplaySize(62, 62));
+        const t = Kit.text(this, 0, 46, "", 24, "#ffffff"); box.add(t);
+        this.goalParts.push({ text: t });
       } else if (g.type === "jelly") {
         box.add(this.add.image(0, -8, "backtiles", "BackTile_13.png").setDisplaySize(62, 62));
         const t = Kit.text(this, 0, 46, "", 24, "#ffffff"); box.add(t);
@@ -290,7 +340,7 @@
       this.movesText.setText(String(e.moves)).setColor(e.moves <= 3 ? "#ff8a80" : "#ffffff");
       this.scoreText.setText(e.score.toLocaleString());
       if (this.L.goal.type === "score") this.goalParts[0].text.setText(`${Math.min(e.score, this.L.goal.target).toLocaleString()} / ${this.L.goal.target.toLocaleString()}`);
-      else if (this.L.goal.type === "jelly") this.goalParts[0].text.setText(`${p.parts[0].need - p.parts[0].have} left`);
+      else if (this.L.goal.type === "jelly" || this.L.goal.type === "ice") this.goalParts[0].text.setText(`${p.parts[0].need - p.parts[0].have} left`);
       else p.parts.forEach((part, i) => { const gp = this.goalParts[i], done = part.have >= part.need; gp.text.setText(String(part.need - part.have)).setVisible(!done); gp.ok.setVisible(done); });
       const [s2, s3] = this.L.stars;
       const s1 = this.L.goal.type === "score" ? this.L.goal.target : Math.round(s2 * 0.5);
@@ -360,6 +410,13 @@
       this.busy = true;
       const sa = this.spriteAt(r1, c1), sb = this.spriteAt(r2, c2);
       const res = this.eng.swap(r1, c1, r2, c2);
+      if (res.frozen) {
+        Kit.sfx(this, "nope", { volume: 0.6 });
+        const lockedS = this.eng.locked(r1, c1) ? sa : sb;
+        await tween(this, { targets: lockedS, x: lockedS.x + 8, duration: 50, yoyo: true, repeat: 2 });
+        this.busy = false; this.lastAct = this.time.now;
+        return;
+      }
       if (!res.valid) {
         Kit.sfx(this, "swap", { volume: 0.5 });
         await Promise.all([tween(this, { targets: sa, x: this.cx(c2), y: this.cy(r2), duration: 130 }), tween(this, { targets: sb, x: this.cx(c1), y: this.cy(r1), duration: 130 })]);
@@ -414,6 +471,7 @@
       });
       if (n) Kit.floatText(this, this.bx + sx / n, this.by + sy / n, "+" + st.score, "#ffffff", 30);
       this.paintJelly(st.jelly);
+      this.paintIce(st.ice);
       this.refreshHud();
       await wait(this, 210);
     }
@@ -528,7 +586,7 @@
 
     intro() {
       const g = this.L.goal;
-      const msg = g.type === "score" ? `Score ${g.target.toLocaleString()}` : g.type === "jelly" ? "Clear all the jelly!" : "Collect the gems!";
+      const msg = g.type === "score" ? `Score ${g.target.toLocaleString()}` : g.type === "jelly" ? "Clear all the jelly!" : g.type === "ice" ? "Break all the ice!" : "Collect the gems!";
       const banner = this.add.container(W / 2, H * 0.45).setDepth(400);
       banner.add(Kit.panel(this, 0, 0, Math.min(W - 60, 560), 170, { fill: 0x241a52, stroke: 0xffcf4a }));
       banner.add(Kit.text(this, 0, -34, `Level ${this.index + 1}`, 30, "#ffcf4a"));
@@ -566,7 +624,7 @@
       store.set("levels", prog);
       store.set("cleared", Object.keys(prog).length);
       const newBest = store.best("best" + this.index, score);
-      Arcade.trophies.report("gems", { type: "win", stars, score, levels: LEVELS.length, rainbows: this.eng.stats.rainbows, combo: this.eng.stats.maxCombo });
+      Arcade.trophies.report("gems", { type: "win", stars, score, levels: LEVELS.length, goal: this.L.goal.type, rainbows: this.eng.stats.rainbows, combo: this.eng.stats.maxCombo });
       Kit.stopMusic();
       Kit.sfx(this, "win", { volume: 0.8 });
       Arcade.vibrate([20, 40, 20]);
@@ -593,7 +651,7 @@
       Kit.stopMusic();
       Kit.sfx(this, "lose", { volume: 0.8 });
       const p = this.eng.goalProgress();
-      const what = this.L.goal.type === "jelly" ? `${p.parts[0].need - p.parts[0].have} jelly left` :
+      const what = this.L.goal.type === "ice" ? `${p.parts[0].need - p.parts[0].have} ice left` : this.L.goal.type === "jelly" ? `${p.parts[0].need - p.parts[0].have} jelly left` :
         this.L.goal.type === "score" ? `${(this.L.goal.target - this.eng.score).toLocaleString()} points short` :
           p.parts.filter((x) => x.have < x.need).map((x) => `${x.need - x.have} ${GEMS[x.color].name.toLowerCase()}`).join(", ") + " to go";
       Kit.results(this, {

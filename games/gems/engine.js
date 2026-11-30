@@ -20,14 +20,15 @@
       this.rng = mulberry(seed == null ? (Math.random() * 1e9) | 0 : seed);
       this.colors = level.colors || 5;
       this.nextId = 1;
-      this.mask = []; this.jelly = [];
+      this.mask = []; this.jelly = []; this.ice = [];
       const rows = level.mask || [];
       for (let r = 0; r < N; r++) {
-        this.mask.push([]); this.jelly.push([]);
+        this.mask.push([]); this.jelly.push([]); this.ice.push([]);
         for (let c = 0; c < N; c++) {
           const ch = (rows[r] || "........")[c] || ".";
           this.mask[r].push(ch !== "#");
           this.jelly[r].push(ch === "j" ? 1 : ch === "J" ? 2 : 0);
+          this.ice[r].push(ch === "i" ? 1 : ch === "I" ? 2 : 0);
         }
       }
       this.moves = level.moves;
@@ -37,6 +38,7 @@
       this.fill();
     }
 
+    locked(r, c) { return this.ice[r] && this.ice[r][c] > 0; }
     open(r, c) { return r >= 0 && c >= 0 && r < N && c < N && this.mask[r][c]; }
     gem(color, special) { return { id: this.nextId++, color, special: special || null }; }
     randColor() { return Math.floor(this.rng() * this.colors); }
@@ -101,9 +103,9 @@
 
     findMove() {
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (!this.grid[r] || !this.grid[r][c]) continue;
-        if (c + 1 < N && this.grid[r][c + 1] && this.wouldMatch(r, c, r, c + 1)) return [[r, c], [r, c + 1]];
-        if (r + 1 < N && this.grid[r + 1] && this.grid[r + 1][c] && this.wouldMatch(r, c, r + 1, c)) return [[r, c], [r + 1, c]];
+        if (!this.grid[r] || !this.grid[r][c] || this.locked(r, c)) continue;
+        if (c + 1 < N && this.grid[r][c + 1] && !this.locked(r, c + 1) && this.wouldMatch(r, c, r, c + 1)) return [[r, c], [r, c + 1]];
+        if (r + 1 < N && this.grid[r + 1] && this.grid[r + 1][c] && !this.locked(r + 1, c) && this.wouldMatch(r, c, r + 1, c)) return [[r, c], [r + 1, c]];
       }
       return null;
     }
@@ -111,9 +113,9 @@
     allMoves() {
       const out = [];
       for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-        if (!this.grid[r][c]) continue;
-        if (c + 1 < N && this.grid[r][c + 1] && this.wouldMatch(r, c, r, c + 1)) out.push([[r, c], [r, c + 1]]);
-        if (r + 1 < N && this.grid[r + 1][c] && this.wouldMatch(r, c, r + 1, c)) out.push([[r, c], [r + 1, c]]);
+        if (!this.grid[r][c] || this.locked(r, c)) continue;
+        if (c + 1 < N && this.grid[r][c + 1] && !this.locked(r, c + 1) && this.wouldMatch(r, c, r, c + 1)) out.push([[r, c], [r, c + 1]]);
+        if (r + 1 < N && this.grid[r + 1][c] && !this.locked(r + 1, c) && this.wouldMatch(r, c, r + 1, c)) out.push([[r, c], [r + 1, c]]);
       }
       return out;
     }
@@ -124,6 +126,7 @@
       if (this.moves <= 0 || Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return { valid: false, steps };
       const a = this.grid[r1][c1], b = this.grid[r2][c2];
       if (!a || !b) return { valid: false, steps };
+      if (this.locked(r1, c1) || this.locked(r2, c2)) return { valid: false, frozen: true, steps };
       if (!this.wouldMatch(r1, c1, r2, c2)) return { valid: false, steps: [{ t: "swap", a: [r1, c1], b: [r2, c2] }, { t: "unswap", a: [r1, c1], b: [r2, c2] }] };
       this.grid[r1][c1] = b; this.grid[r2][c2] = a;
       this.moves--;
@@ -234,6 +237,7 @@
         const g = this.grid[r][c];
         if (!g) continue;
         if (this.jelly[r][c] > 0) this.jelly[r][c]--;
+        if (this.ice[r][c] > 0) this.ice[r][c]--;
         if (keep.has(k)) continue;
         out.push({ r, c, id: g.id, color: g.color, special: g.special });
         if (g.color >= 0 && g.color < 7) this.collected[g.color]++;
@@ -251,7 +255,7 @@
       }
       const pts = (removed * 60 + madeOut.length * 120 + fired.length * 200) * combo;
       this.score += pts;
-      return { t: "clear", cells: out, made: madeOut, fired, score: pts, combo, jelly: this.jelly.map((row) => row.slice()) };
+      return { t: "clear", cells: out, made: madeOut, fired, score: pts, combo, jelly: this.jelly.map((row) => row.slice()), ice: this.ice.map((row) => row.slice()) };
     }
 
     gravity() {
@@ -296,6 +300,7 @@
     }
 
     // ---- goals ----
+    iceLeft() { let n = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) n += this.ice[r][c]; return n; }
     jellyLeft() { let n = 0; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) n += this.jelly[r][c]; return n; }
     goalProgress() {
       const g = this.L.goal;
@@ -304,6 +309,7 @@
         const parts = g.items.map(([col, n]) => ({ color: col, have: Math.min(n, this.collected[col]), need: n }));
         return { done: parts.every((p) => p.have >= p.need), parts };
       }
+      if (g.type === "ice") { const il = this.iceLeft(); return { done: il === 0, parts: [{ have: this.iceTotal - il, need: this.iceTotal }] }; }
       const left = this.jellyLeft();
       return { done: left === 0, parts: [{ have: this.jellyTotal - left, need: this.jellyTotal }] };
     }
@@ -315,6 +321,7 @@
   function create(level, seed) {
     const e = new Engine(level, seed);
     e.jellyTotal = e.jellyLeft();
+    e.iceTotal = e.iceLeft();
     return e;
   }
 
