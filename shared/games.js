@@ -69,4 +69,7 @@ window.ARCADE_GAMES = [
   { id: "blocks", title: "Block Drop", tagline: "The classic falling-block puzzle: rotate, slide and clear lines as the speed climbs.",
     orientation: "portrait", genre: "Puzzle", color: "#3b2a6e", best: { key: "best", label: "Best" },
     packs: ["Puzzle Pack 1", "Impact Sounds", "Digital Audio", "Music Jingles", "Music Loops"] },
+  { id: "snake", title: "Snack Snake", tagline: "Classic snake with pixel snacks. Swipe to turn, grow long, and grab the golden donuts.",
+    orientation: "portrait", genre: "Arcade", color: "#2f5d3a", best: { key: "best", label: "Best" },
+    packs: ["Pixel Platformer Food Expansion", "Retro Sounds 1", "Music Loops"] },
 ];

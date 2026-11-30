@@ -246,6 +246,13 @@
       ["level10", "Speed Demon", "Reach level 10", "gold", (e) => e.level >= 10],
       ["score", "Six Figures", "Score 100,000 in one game", "gold", (e) => e.type === "over" && e.score >= 100000],
     ],
+    "snake": [
+      ["first", "Snack Time", "Eat your first snack", "bronze", (e) => e.type === "eat"],
+      ["gold", "Golden Glaze", "Eat a golden donut", "bronze", (e) => e.type === "eat" && e.gold],
+      ["twenty", "Long Boi", "Reach a length of 20", "silver", (e) => e.type === "eat" && e.length >= 20],
+      ["fifty", "Noodle", "Reach a length of 50", "gold", (e) => e.type === "eat" && e.length >= 50],
+      ["classic", "Old School", "Score 30 in Classic mode", "silver", (e) => e.type === "over" && e.mode === "classic" && e.score >= 30],
+    ],
     marble: [
       ["first", "Rolling", "Finish your first run", "bronze", ev("win")],
       ["perfect", "Perfect Run", "Finish a run in the fewest possible taps", "silver", (e) => e.type === "win" && e.moves <= e.optimal],

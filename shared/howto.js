@@ -118,4 +118,9 @@ window.ARCADE_HOWTO = {
     "Tap to rotate. Drag down to drop faster, flick down to slam it.",
     "Fill a whole row to clear it. Four at once scores big.",
     "Flick up or tap HOLD to save a piece for later."] },
+  "snake": { goal: "Grow as long as you can.", steps: [
+    "Swipe in any direction to turn. Keep swiping without lifting your finger.",
+    "Every snack makes you longer and a little faster.",
+    "Golden donuts are worth 5 but vanish quickly.",
+    "Classic: walls end the run. Wrap: slide through to the other side."] },
 };
