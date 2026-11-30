@@ -87,6 +87,9 @@ LEVELS = [
     # world 4 – Mushroom Woods
     ("Mushroom Woods", "purple", ["start", "spikeslime", "flies", "high", "water", "checkpoint", "tower", "bees", "spikes", "mice", "spring", "bigjump", "end"]),
     ("Mushroom Woods", "purple", ["start", "mice", "bigjump", "spikes", "flies", "checkpoint", "tower", "water", "spikeslime", "gemcave", "bees", "pitplat", "spring", "end"]),
+    # world 5 – Stone Keep
+    ("Stone Keep", "stone", ["start", "spikeslime", "pitplat", "bees", "high", "spikes", "checkpoint", "water", "tower", "mice", "gemcave", "flies", "bigjump", "spikeslime", "end"]),
+    ("Stone Keep", "stone", ["start", "flies", "spikes", "bigjump", "spikeslime", "tower", "checkpoint", "bees", "water", "pitplat", "mice", "gemcave", "spikes", "flies", "bigjump", "spring", "end"]),
 ]
 
 out = []

@@ -81,11 +81,14 @@
       ["first", "First Steps", "Clear a level", "bronze", ev("clear")],
       ["gems", "Gem Hunter", "Find all 3 gems in a level", "bronze", (e) => e.gems === 3],
       ["half", "Halfway Hero", "Clear 4 levels", "silver", (e, s) => s.get("cleared", 0) >= 4],
-      ["all", "Quest Complete", "Clear every level", "gold", (e, s) => s.get("cleared", 0) >= 8],
+      ["all", "Quest Complete", "Clear every level", "gold", (e, s) => s.get("cleared", 0) >= 10],
       ["allgems", "Treasure Map", "Find every gem in every level", "gold", (e, s) => {
-        const L = s.get("levels", {}); return Object.keys(L).length >= 8 && Object.values(L).every((l) => l.gems && l.gems.every(Boolean));
+        const L = s.get("levels", {}); return Object.keys(L).length >= 10 && Object.values(L).every((l) => l.gems && l.gems.every(Boolean));
       }],
       ["coins", "Coin Collector", "Grab 40 coins in one level", "silver", (e) => e.coins >= 40],
+      ["clock", "Against the Clock", "Beat a level's target time for a gold clock", "bronze", (e) => e.type === "clear" && e.clock],
+      ["clocks", "Time Lord", "Earn a gold clock on all 10 levels", "gold", (e) => e.type === "clear" && e.clocks >= 10],
+      ["keep", "Keeper of the Keep", "Clear the last level of Stone Keep", "silver", (e) => e.type === "clear" && e.index >= 9],
     ],
     minigolf: [
       ["round", "Tee Time", "Finish a round", "bronze", ev("round")],

@@ -12,6 +12,7 @@
     sand: { sky: 0xffe9c7, bg: "bg_desert", decor: { t: "cactus", r: "rock" }, music: "music2" },
     snow: { sky: 0xd8ecff, bg: "bg_trees", decor: { t: "bush", r: "snow" }, music: "music1" },
     purple: { sky: 0xf3d9ff, bg: "bg_mushrooms", decor: { t: "mushroom_red", r: "mushroom_brown" }, music: "music2" },
+    stone: { sky: 0xb9c3d6, bg: "bg_hills", tint: 0x9aa6bd, decor: { t: "rock", r: "rock" }, music: "music2" },
   };
   const ENEMY = {
     s: { walk: ["slime_normal_walk_a", "slime_normal_walk_b"], dead: "slime_normal_flat", speed: 60, stomp: true },
@@ -22,6 +23,19 @@
     f: { walk: ["fly_a", "fly_b"], dead: "fly_rest", fly: "v", stomp: true },
   };
   const GEMS = ["gem_blue", "gem_green", "gem_red"];
+  // Gold-clock target: a brisk run through the level with a little slack for enemies and jumps.
+  const parTime = (i) => Math.round((LEVELS[i].map[0].length * TILE) / RUN * 1.45 + 6);
+  const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s) % 60).padStart(2, "0")}`;
+  function clockTexture(scene) {
+    if (scene.textures.exists("clock")) return;
+    const g = scene.make.graphics({ add: false });
+    g.fillStyle(0x7a5a10, 1).fillCircle(24, 26, 21);
+    g.fillStyle(0xffcf4a, 1).fillCircle(24, 24, 20);
+    g.fillStyle(0xfff6d8, 1).fillCircle(24, 24, 14);
+    g.fillStyle(0xffcf4a, 1).fillRect(20, 0, 8, 6);
+    g.lineStyle(3, 0x3a2a08, 1).beginPath(); g.moveTo(24, 24); g.lineTo(24, 14); g.moveTo(24, 24); g.lineTo(31, 27); g.strokePath();
+    g.generateTexture("clock", 48, 48); g.destroy();
+  }
 
   const prog = () => store.get("levels", {});
   const unlocked = (i) => i === 0 || !!(prog()[i - 1] && prog()[i - 1].done);
@@ -68,6 +82,7 @@
       Kit.anchor(this, Kit.settingToggle(this, 0, 56, "sound", { size: 72, color: "grey" }), 1, -140);
       Kit.anchor(this, Kit.settingToggle(this, 0, 56, "music", { size: 72, color: "grey" }), 1, -56);
 
+      clockTexture(this);
       const C = Kit.anchor(this, this.add.container(W / 2, 0), 0.5, 0);
       C.add(Kit.text(this, 0, 90, "HOP QUEST", 76, "#ffffff").setShadow(0, 7, "#3c8ce7", 0, false, true));
       // character picker
@@ -84,10 +99,11 @@
       const worlds = [];
       LEVELS.forEach((l, i) => { const w = Math.floor(i / 2); (worlds[w] = worlds[w] || { name: l.name, theme: l.theme, levels: [] }).levels.push(i); });
       const p = prog();
+      const G = this.add.container(0, 410); C.add(G);
       worlds.forEach((w, wi) => {
-        const x = (wi - 1.5) * 250, y = 410;
+        const x = (wi - (worlds.length - 1) / 2) * 244, y = 0;
         const card = this.add.container(x, y);
-        card.add(Kit.panel(this, 0, 0, 236, 360, { fill: 0xffffff, alpha: 0.88, stroke: 0x3c8ce7 }));
+        card.add(Kit.panel(this, 0, 0, 230, 360, { fill: 0xffffff, alpha: 0.88, stroke: 0x3c8ce7 }));
         card.add(this.add.image(0, -130, "tiles", `terrain_${w.theme}_block_top`).setScale(0.9));
         card.add(Kit.text(this, 0, -76, w.name, 18, "#2b3a66"));
         w.levels.forEach((li, k) => {
@@ -97,13 +113,17 @@
           const b = Kit.button(this, 0, by, { label: open ? `Level ${li + 1}` : "", icon: open ? null : "locked", color: open ? (d.done ? "green" : "blue") : "grey", w: 190, h: 66, size: 20,
             sfx: open ? "ui-confirm" : "ui-error", onClick: () => { if (open) Kit.go(this, "Level", { index: li }); } });
           card.add(b);
-          for (let g = 0; g < 3; g++) card.add(this.add.image(-40 + g * 40, by + 46, "tiles", GEMS[g]).setScale(0.45).setAlpha(d.gems && d.gems[g] ? 1 : 0.25));
+          for (let g = 0; g < 3; g++) card.add(this.add.image(-58 + g * 36, by + 46, "tiles", GEMS[g]).setScale(0.42).setAlpha(d.gems && d.gems[g] ? 1 : 0.25));
+          card.add(this.add.image(62, by + 46, "clock").setScale(0.55).setAlpha(d.clock ? 1 : 0.22));
         });
-        C.add(card);
+        G.add(card);
         Kit.popIn(this, card, wi * 80);
       });
+      const fit = () => G.setScale(Math.min(1, (this.scale.width - 30) / (worlds.length * 244)));
+      fit(); Kit.onResize(this, fit);
       const total = Object.values(p).reduce((a, d) => a + (d.gems ? d.gems.filter(Boolean).length : 0), 0);
-      Kit.anchor(this, Kit.text(this, 0, 0, `Gems  ${total} / ${LEVELS.length * 3}`, 26, "#2b3a66"), 0.5, 0, 1, -40);
+      const clocks = Object.values(p).filter((d) => d.clock).length;
+      Kit.anchor(this, Kit.text(this, 0, 0, `Gems  ${total} / ${LEVELS.length * 3}     Gold clocks  ${clocks} / ${LEVELS.length}`, 26, "#2b3a66"), 0.5, 0, 1, -40);
     }
   }
 
@@ -115,6 +135,8 @@
     create() {
       W = this.scale.width; H = this.scale.height;
       this._leaving = false;
+      clockTexture(this);
+      this.lateShown = null;
       const L = this.L = LEVELS[this.index];
       this.theme = THEMES[L.theme];
       this.rows = L.map.length; this.cols = L.map[0].length;
@@ -132,6 +154,7 @@
       // parallax background
       this.bgClouds = this.add.tileSprite(0, 0, W, 512, "bg_clouds").setOrigin(0).setScrollFactor(0);
       this.bgHills = this.add.tileSprite(0, H, W, 512, this.theme.bg).setOrigin(0, 1).setScrollFactor(0);
+      if (this.theme.tint) this.bgHills.setTint(this.theme.tint);
       Kit.onResize(this, (w, h) => { W = w; H = h; this.bgClouds.setSize(w, 512); this.bgHills.setSize(w, 512).setY(h); });
 
       this.solids = this.physics.add.staticGroup();
@@ -286,6 +309,11 @@
       hud.add(this.coinText);
       this.gemImgs = GEMS.map((g, i) => this.add.image(0, 44, "tiles", g).setScale(0.55).setAlpha(0.25));
       this.gemImgs.forEach((g, i) => { hud.add(g); Kit.anchor(this, g, 0.5, (i - 1) * 50); });
+      this.par = parTime(this.index);
+      this.timerText = this.add.text(0, 96, "0:00", Kit.style(26, "#ffffff")).setOrigin(0.5).setShadow(0, 3, "#2b3a66", 0, false, true);
+      this.timerIcon = this.add.image(0, 96, "clock").setScale(0.55);
+      hud.add([this.timerText, this.timerIcon]);
+      Kit.anchor(this, this.timerText, 0.5, 18); Kit.anchor(this, this.timerIcon, 0.5, -46);
       Kit.fixToScreen(hud);
       this.pauseBtn = Kit.pauseControls(this, [1, -52], 52, { restart: () => this.scene.restart({ index: this.index }) });
 
@@ -346,6 +374,12 @@
 
     // ---------------- Update ----------------
     update(time, delta) {
+      if (this.timerText && this.state === "play") {
+        const t = (this.time.now - this.time0) / 1000;
+        this.timerText.setText(fmtT(t));
+        const late = t > this.par;
+        if (late !== this.lateShown) { this.lateShown = late; this.timerText.setColor(late ? "#c9cff5" : "#ffffff"); this.timerIcon.setAlpha(late ? 0.3 : 1); }
+      }
       const dt = Math.min(delta, 50) / 1000;
       const cam = this.cameras.main;
       this.bgClouds.tilePositionX = cam.scrollX * 0.08 + time * 0.005;
@@ -577,18 +611,19 @@
       const all = prog();
       const prev = all[this.index] || { gems: [false, false, false] };
       const gems = prev.gems.map((g, i) => g || this.gems[i]);
-      all[this.index] = { done: true, gems, coins: Math.max(prev.coins || 0, this.coins), time: Math.min(prev.time || 1e9, secs) };
+      const clock = secs <= parTime(this.index);
+      all[this.index] = { done: true, gems, coins: Math.max(prev.coins || 0, this.coins), time: Math.min(prev.time || 1e9, secs), clock: !!(prev.clock || clock) };
       store.set("levels", all);
       store.set("cleared", Object.values(all).filter((d) => d.done).length);
       const got = this.gems.filter(Boolean).length;
-      Arcade.trophies.report("platformer", { type: "clear", gems: got, coins: this.coins, index: this.index });
+      Arcade.trophies.report("platformer", { type: "clear", gems: got, coins: this.coins, index: this.index, clock, clocks: Object.values(all).filter((d) => d.clock).length });
       const last = this.index >= LEVELS.length - 1;
       this.time.delayedCall(900, () => {
         Kit.results(this, {
           title: last ? "You did it!" : "Level Clear!",
           stars: got,
-          badge: got === 3 ? "All gems found!" : null,
-          lines: [["Coins", this.coins], ["Time", `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`], ["Falls", this.deaths]],
+          badge: clock && got === 3 ? "Perfect run!" : clock ? "Gold clock!" : got === 3 ? "All gems found!" : null,
+          lines: [["Coins", this.coins], ["Time", `${fmtT(secs)}  (target ${fmtT(parTime(this.index))})`], ["Falls", this.deaths]],
           buttons: [
             last ? { label: "World map", color: "green", icon: "menuGrid", onClick: () => Kit.go(this, "Map") }
               : { label: "Next level", color: "green", icon: "right", sfx: "ui-confirm", onClick: () => Kit.go(this, "Level", { index: this.index + 1 }) },
